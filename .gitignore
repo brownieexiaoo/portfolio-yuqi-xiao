@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Cloudflare Wrangler local state
+.wrangler/
+
+# Environment & local overrides
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local verification screenshots (not part of app bundle)
+docs-shot-*.png

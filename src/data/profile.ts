@@ -1,0 +1,366 @@
+export interface ProjectDecision {
+  q: string;
+  a: string;
+}
+
+export interface ProjectVideo {
+  src: string;
+  poster: string;
+  duration: string;
+  label: string;
+  note: string;
+}
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+export interface ProjectWorkflowItem {
+  name: string;
+  detail: string;
+}
+
+export interface ProjectWorkflowGroup {
+  code: string;
+  title: string;
+  items: ProjectWorkflowItem[];
+}
+
+export interface ProjectImageCover {
+  src: string;
+  alt: string;
+  badge: string;
+}
+
+export interface Project {
+  id: string;
+  num: string;
+  name: string;
+  period: string;
+  role: string;
+  summary: string;
+  decisions: ProjectDecision[];
+  results: string[];
+  cover: "infra" | "edu" | "assistant" | "report" | null;
+  imageCover?: ProjectImageCover;
+  video?: ProjectVideo;
+  links?: ProjectLink[];
+  workflowGroups?: ProjectWorkflowGroup[];
+  tags: string[];
+}
+
+export const profile = {
+  name: "肖予琪",
+  role: "AI 产品经理",
+  availability: "离职 · 随时到岗",
+  hero: {
+    eyebrow: "求职方向 · AI 产品经理",
+    title: "肖予琪\nAI 产品经理",
+    subtitle: "爱丁堡认知科学（AI）硕士。做过 Dify 私有化选型、公司级 AI 中台、RAG 英语命题系统，也用 Vibe Coding 把个人脚本封装成业务自助工具。",
+    primaryCta: { label: "看我做过的事", href: "#projects" },
+    secondaryCta: { label: "下载简历", href: "/files/xiao-yuqi-resume.pdf" },
+  },
+  stats: [
+    { value: "500+", label: "学校落地", note: "妙博士 AI 助学机" },
+    { value: ">70%", label: "选材效率", note: "RAG 英语命题系统" },
+    { value: "−60%", label: "培训周期", note: "小风知识库 Agent" },
+  ],
+  about: [
+    "认知科学（AI 方向）硕士，在江西风向标做了两年 AIGC 产品。英语教研老师“找语料难”，我把它做成了自然语言检索；新员工培训周期长，我搭了知识库 Agent。两者后来都成了业务部门日常在用的东西。",
+    "相比传统产品经理，我更擅长在模型能力、产品体验和成本之间做取舍，并用评估数据把“效果好不好”讲清楚——上什么档位的模型、什么时候该 rerank、能不能投产，先过测评，再说话。",
+  ],
+  threads: [
+    {
+      id: "t1",
+      label: "技术理解",
+      line: "为什么选 Dify，而不是继续自研",
+      detail: "主导 Dify 私有化部署的调研与选型，并在其上层搭建公司级 AI 中台，补上权限管控、多租户隔离与高并发调度。",
+      projectRef: "企业级 AI 中台",
+    },
+    {
+      id: "t2",
+      label: "场景设计",
+      line: "把业务痛点翻译成 AI 方案",
+      detail: "“找语料难”翻译成 RAG 自然语言检索；“培训周期长”翻译成知识库 Agent。方案都从真实痛点出发，不从模型出发。",
+      projectRef: "英语命题系统 · 小风助手",
+    },
+    {
+      id: "t3",
+      label: "落地闭环",
+      line: "上线之后，怎么证明效果",
+      detail: "搭 AI 测评一体化平台做投产前评估与迭代回归；用 Vibe Coding 把学情报告封装成业务自助工具，闭环到真实使用。",
+      projectRef: "测评平台 · 学情报告工具",
+    },
+  ],
+  projects: [
+    {
+      id: "p1",
+      num: "01",
+      name: "企业级 AI 中台与工作流矩阵",
+      period: "2024.08 – 2025.02",
+      role: "主导选型与中台设计",
+      summary:
+        "基于 Dify 私有化部署搭建公司级 AI 中台，统一接入标准并补齐权限管控、多租户隔离与并发调度；同步搭建 AI 测评一体化平台，并在中台落地 11 条覆盖标注、答疑、主观题精批与学情交付的教育垂直 Dify 工作流。",
+      decisions: [
+        {
+          q: "为什么选 Dify，而不是继续自研",
+          a: "前期从 0 到 1 搭建内部大模型平台 SceneGPT（钉钉鉴权、对话/生图/轻量知识库），运营复盘确认纯自研维护成本追不上开源社区迭代速度，沉淀“成本、迭代速度、稳定性、人才成本”四维选型标准后停掉自研转向 Dify，把自研精力花在权限、多租户与并发等企业级缺口上。",
+        },
+        {
+          q: "中台如何支撑多业务线落地",
+          a: "各业务线统一接入模型与成本监控，投产前必过测评平台回归；并在统一底座上沉淀 11 条教育垂直 Dify 工作流，避免重复造接入层。",
+        },
+      ],
+      results: [
+        "11 条教育垂直 Dify 工作流落地中台",
+        "统一 AI 接入标准、权限隔离与成本监控",
+        "测评平台：投产前评估 · 迭代回归",
+      ],
+      cover: "infra",
+      imageCover: {
+        src: "/media/dify-workflows-poster.webp",
+        alt: "11 条教育垂直 Dify 工作流编排拓扑演示封面",
+        badge: "已脱敏演示短片",
+      },
+      video: {
+        src: "/media/dify-workflows-demo.mp4",
+        poster: "/media/dify-workflows-poster.webp",
+        duration: "0:54",
+        label: "11 条工作流演示",
+        note: "已脱敏 · 11 条教育垂直 Dify 工作流演示短片",
+      },
+      workflowGroups: [
+        {
+          code: "01",
+          title: "原子标注底座",
+          items: [
+            { name: "知识点标注", detail: "调用标注服务异步轮询，返回知识点 ID 与标签" },
+            { name: "题型标注", detail: "依据学科映射表分类并输出结构化题型" },
+            { name: "高中数学难度标注", detail: "按八个维度评估单题，映射为六级难度" },
+          ],
+        },
+        {
+          code: "02",
+          title: "智能答疑与学习",
+          items: [
+            { name: "学科答疑 v2.0 · 128 节点", detail: "识别学科并结合知识点标注，输出分步引导与相似题" },
+            { name: "变式拓展", detail: "复用三项原子标注工具，从题库检索同源变式题" },
+            { name: "思路图解", detail: "将解题步骤转为流程图、公式卡片与 HTML 页面" },
+          ],
+        },
+        {
+          code: "03",
+          title: "写作与主观题精批",
+          items: [
+            { name: "智能点拨", detail: "动笔前拆解审题思路与写作要点指导" },
+            { name: "点评报告", detail: "按学科与学段分流，输出多维评分、扣分项与总评" },
+            { name: "作文逐句评价", detail: "生成逐句结构化批注并精准定位原文位置" },
+            {
+              name: "历史主观题批改 · 置信度与六级复评",
+              detail: "按评分细则批改，输出置信度及六级复评风控标识",
+            },
+          ],
+        },
+        {
+          code: "04",
+          title: "家校学情交付",
+          items: [
+            {
+              name: "学情数据与双 DOCX 诊断报告批量输出",
+              detail: "拉取周学情数据，批量生成家长诊断与数据依据两份 DOCX",
+            },
+          ],
+        },
+      ],
+      tags: ["Dify 私有化", "11 条工作流", "AI-Infra", "权限 / 多租户", "测评体系"],
+    },
+    {
+      id: "p2",
+      num: "02",
+      name: "妙博士 AI 助学机与英语智能命题系统",
+      period: "2024.08 – 2026.07",
+      role: "AIGC 产品经理",
+      summary:
+        "公司核心教育业务线的 AI 落地。C 端：校园场景 AI 助学机，全学科拍题答疑、作文评价，配套“妙笔智能”后台管理设备与账号。B 端：把英语教研“按标签翻语料”的流程，换成一句自然语言的 RAG 检索。",
+      decisions: [
+        {
+          q: "RAG 优化方法框架怎么搭",
+          a: "围绕该场景沉淀了 RAG 优化方法框架：Query 改写将口语需求结构化；向量管主题语义，BM25 管词数、难度等结构化字段；召回结果经 Rerank 重排后再进模型以兼顾准确与 Token 成本（属方法框架，按业务阶段逐步验证）。",
+        },
+        { q: "为什么不用生成", a: "找语料是检索问题。RAG 保证来源可溯、语料真实，生成不受控。" },
+      ],
+      results: ["500+ 学校完成落地安装", "选材找题时间节省 70%+"],
+      cover: "edu",
+      tags: ["RAG 检索", "C 端软硬件", "B 端教研", "自然语言检索"],
+    },
+    {
+      id: "p3",
+      num: "03",
+      name: "小风智能助手（内部知识库 Agent）",
+      period: "2025.01 – 2025.03",
+      role: "产品负责人",
+      summary:
+        "市场与业务团队熟悉复杂产品线的成本高。依托 AI 中台，把产品介绍与营销话术文档向量化，搭建知识库 Agent。不只是“查得到”，还给一线输出能用的营销策略建议。",
+      decisions: [
+        { q: "和普通问答的区别", a: "优化 Prompt 与业务对话逻辑，让助手基于产品事实给出策略建议，而不止复述文档。" },
+      ],
+      results: ["新人培训周期缩短 60%", "市场侧素材获取效率提升"],
+      cover: "assistant",
+      tags: ["知识库 Agent", "Prompt 工程", "向量化"],
+    },
+    {
+      id: "p4",
+      num: "04",
+      name: "学情报告批量生成（AI Coding 实战）",
+      period: "2026.03 – 2026.04",
+      role: "独立构建",
+      summary:
+        "学情报告原本由我自己写脚本调 Dify 工作流导出。业务需求变多后，用 Vibe Coding 把这条流程封装成业务侧可自助使用的 Web 工具：批量提交、异步生成、进度可看、失败可重试。",
+      decisions: [
+        {
+          q: "为什么自己写",
+          a: "痛点具体、流程清晰、边界明确——正适合 AI Coding 快速交付，将原本依赖手动跑脚本的流程封装成业务侧自助工作台。",
+        },
+      ],
+      results: ["显著减少重复导出整理耗时", "业务自助 · 可追踪 · 可复用"],
+      cover: "report",
+      tags: ["AI Coding", "Vibe Coding", "内部效率工具", "工作流封装"],
+    },
+    {
+      id: "p6",
+      num: "06",
+      name: "饰品积木式出图 Skill（开源）",
+      period: "2026.11 – 至今",
+      role: "独立设计 · MIT 开源",
+      summary:
+        "将「产品保真底座」与 P/O/L 风格积木解耦的开源跨 Agent 技能包：先做 3:4 白底板提取（Python + macOS Vision 原生抠图辅助）锁定饰品结构，配套 manifest 驱动对照板/店铺流拼图脚本、4 项验收红线、3 份通用 SOP 与空库建库模板，隔离只读安装包与本地业务工作区，并配 Python 单测与 GitHub Actions CI 自动校验。",
+      decisions: [
+        {
+          q: "为什么要把产品保真底座与 P/O/L 风格积木解耦",
+          a: "饰品出图最怕“好看但变款”：先通过 3:4 白底板提取脚本（Python + macOS Vision 原生抠图辅助）锁定产品结构与真实比例，再将人物（P）、穿搭（O）、光影（L）拆成可组合积木，配合五段式提示词拼装、4 项验收红线及 manifest 驱动对照板/店铺流拼图脚本，同图位按批次版本递增留痕，既保证结构不失真，又能稳定复用风格组合。",
+        },
+        {
+          q: "为什么做只读安装包与业务工作区隔离 + CI 自动校验",
+          a: "沉淀 3 份通用 SOP 与空库建库模板，把只读安装包与本地业务工作区彻底隔离，让开源用户开箱即用而不污染包体或混入私有数据；配套 Python 单元测试与 GitHub Actions CI 自动校验守住脚本契约与版本化批处理逻辑，让 Skill 具备跨 Agent 长期复用能力。",
+        },
+      ],
+      results: [
+        "MIT 开源跨 Agent 技能包 · Python 单测与 GitHub Actions CI 自动校验",
+        "沉淀 3 份通用 SOP 与空库建库模板 · 只读安装包与业务工作区隔离",
+        "基于 Remotion 制作 47s 产品演示短片并落地个人主页",
+      ],
+      cover: null,
+      imageCover: {
+        src: "/media/jewelry-skill-poster.webp",
+        alt: "饰品积木式出图 Skill 演示封面：产品保真底座与 P/O/L 风格积木组合",
+        badge: "MIT 开源 · 含 0:47 演示短片",
+      },
+      video: {
+        src: "/media/jewelry-skill-demo.mp4",
+        poster: "/media/jewelry-skill-poster.webp",
+        duration: "0:47",
+        label: "产品演示短片",
+        note: "47 秒产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
+      },
+      links: [
+        {
+          label: "GitHub 开源仓库",
+          href: "https://github.com/brownieexiaoo/jewelry-image-workflow",
+        },
+      ],
+      tags: ["Agent Skill", "开源项目", "工作流工程化", "图像一致性"],
+    },
+  ] as Project[],
+  methods: [
+    {
+      id: "m1",
+      num: "A",
+      name: "评估体系怎么搭",
+      claim: "评估 = 可对比的分数，不是“感觉不错”",
+      evidenceHeading: "项目实证",
+      frameworkNote: null,
+      layers: [
+        { layer: "业务结果层", watch: "回报率、留存、用户反馈", evidence: "妙博士 500+ 学校反馈；选材时间 −70%" },
+        { layer: "用户体验层", watch: "等待、点踩、投诉", evidence: "学情平台：异步生成 · 进度可看 · 失败可重试" },
+        { layer: "模型架构层", watch: "准确率、召回命中率", evidence: "小风助手答案准确率；命题系统召回命中率" },
+      ],
+      loop: "badcase 拆成因（模型 / 架构 / RAG 分块 / 偶发高频）→ 修复 → 高频必进回归集",
+    },
+    {
+      id: "m2",
+      num: "B",
+      name: "RAG 调优四步",
+      claim: "口语 query 先结构化，语义和结构化字段分开处理",
+      evidenceHeading: "方法框架示例",
+      frameworkNote: "以下为场景拆解与方法框架示例，按业务阶段逐步验证落地，非已全量上线声明。",
+      layers: [
+        { layer: "Query 改写", watch: "口语 → 结构化约束", evidence: "“环保议论文 500 词”先改写再检索" },
+        { layer: "混合检索", watch: "向量 + BM25", evidence: "主题语义走向量；词数难度走过滤" },
+        { layer: "Rerank", watch: "候选重排再进模型", evidence: "提准确率，同时省 Token" },
+        { layer: "分块策略", watch: "按篇 / 按结构切", evidence: "语料按篇切，文档保留标题层级" },
+      ],
+      loop: null,
+    },
+    {
+      id: "m3",
+      num: "C",
+      name: "模型怎么分层用",
+      claim: "不是所有场景都上最贵的模型",
+      evidenceHeading: "方法框架示例",
+      frameworkNote: "以下为场景拆解与方法框架示例，按业务阶段逐步验证落地，非已全量上线声明。",
+      layers: [
+        { layer: "简单任务", watch: "知识库问答 · 格式整理", evidence: "低成本模型走中台统一接入" },
+        { layer: "高要求场景", watch: "命题生成 · 客户可见输出", evidence: "强模型 + Prompt 约束 + 格式校验" },
+        { layer: "兜底", watch: "主模型异常 / 超预算", evidence: "中台预留备用模型切换策略，保障业务连续性" },
+      ],
+      loop: "按任务分档路由，配合 Token 成本 / 并发 / 延迟监控",
+    },
+  ],
+  stacks: {
+    aigc: [
+      "Prompt 工程",
+      "RAG 工程",
+      "Dify 工作流编排",
+      "Agent Skill 封装",
+      "上下文管理",
+      "工具调用 / MCP",
+      "格式化约束输出",
+      "Token 成本监控",
+      "输出质量评估",
+    ],
+    vibe: ["Codex / Antigravity", "MVP 快速搭建", "业务流程自动化", "技术方案评估"],
+    product: ["需求调研分析", "PRD 与原型", "敏捷开发管理", "埋点设计", "Axure / Figma", "Python 数据分析", "Postman / Apifox"],
+  },
+  experience: [
+    {
+      company: "江西风向标智能科技",
+      role: "AIGC 产品经理 · AIGC 应用开发部",
+      period: "2024.08 – 2026.07",
+      place: "南昌",
+      line: "负责公司 AIGC 应用从 0 到 1 的探索与落地：从内部 AI 中台，做到外部教育类 AI 产品。",
+    },
+    {
+      company: "江西金太阳教育研究",
+      role: "产研轮岗实习生 · 信息技术中心",
+      period: "2021.07 – 2021.08",
+      place: "南昌",
+      line: "跨岗参与产品规划、后端研发与软件测试，第一次搞清楚需求到系统之间的距离。",
+    },
+  ],
+  education: [
+    { school: "爱丁堡大学", degree: "认知科学（AI 方向）· 硕士", period: "2022 – 2023", note: "信息学院 · QS 前 30" },
+    { school: "利物浦大学", degree: "计算机科学 · 本科", period: "2020 – 2022", note: "2+2 · 计算机科学学院" },
+    { school: "西交利物浦大学", degree: "信息与计算科学 · 本科", period: "2018 – 2020", note: "智能工程学院" },
+  ],
+  contact: {
+    email: "yuqi_xiao@outlook.com",
+    github: {
+      label: "github.com/brownieexiaoo",
+      href: "https://github.com/brownieexiaoo",
+    },
+    location: "杭州 · 随时到岗",
+    headline: "欢迎进一步聊聊。",
+    lines: ["AI 产品经理 · 开放交流"],
+  },
+};

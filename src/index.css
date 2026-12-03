@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-void: #0a0a0b;
+  --bg-panel: #121212;
+  --bg-panel-hover: #171719;
+  --bg-subtle: rgba(255, 255, 255, 0.04);
+  --text-ink: #ffffff;
+  --text-ink2: #a1a1aa;
+  --text-ink3: #71717a;
+  --border-line: rgba(255, 255, 255, 0.07);
+  --accent: #4ade80;
+  --card-shadow: rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.24) 0px 2px 6px 0px;
+  --card-shadow-hover: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.45) 0px 10px 24px -4px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-void: #f5f5f7;
+  --bg-panel: #ffffff;
+  --bg-panel-hover: #fafafa;
+  --bg-subtle: rgba(24, 24, 27, 0.04);
+  --text-ink: #18181b;
+  --text-ink2: #71717a;
+  --text-ink3: #a1a1aa;
+  --border-line: rgba(24, 24, 27, 0.07);
+  --accent: #16a34a;
+  --card-shadow: rgba(0, 0, 0, 0.06) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.04) 0px 2px 4px 0px;
+  --card-shadow-hover: rgba(0, 0, 0, 0.11) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.08) 0px 10px 24px -4px;
+}
+
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* CJK 排版：禁止 、。，） 等标点落到行首 */
+.cjk-strict {
+  line-break: strict;
+}
+
+body {
+  background-color: var(--bg-void);
+  color: var(--text-ink);
+  @apply font-sans antialiased transition-colors duration-300;
+  font-feature-settings: "ss01" 1, "cv01" 1;
+}
+
+::selection {
+  background: rgba(74, 222, 128, 0.22);
+  color: var(--text-ink);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Exact horizontal.framer.website card surface */
+.card {
+  position: relative;
+  border-radius: 20px;
+  background-color: var(--bg-panel);
+  box-shadow: var(--card-shadow);
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-hover:hover {
+  background-color: var(--bg-panel-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.card-bento {
+  border-radius: 24px;
+}
+
+/* Generated concept art treatment */
+.plate {
+  filter: invert(1) grayscale(1) contrast(1.08) brightness(0.92);
+  mix-blend-mode: screen;
+}
+:root[data-theme="light"] .plate {
+  filter: grayscale(0.2) contrast(1.02);
+  mix-blend-mode: multiply;
+}
+
+/* Edge fade for horizontal marquee */
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.rail-viewport {
+  height: 100dvh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  /* 纸上配色：把主题变量整体翻成浅底深字 */
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --bg-void: #ffffff;
+    --bg-panel: #ffffff;
+    --bg-panel-hover: #ffffff;
+    --bg-subtle: #f4f4f4;
+    --text-ink: #111111;
+    --text-ink2: #3f3f46;
+    --text-ink3: #6b7280;
+    --border-line: #d9d9d9;
+    --accent: #1f6b4a;
+    --card-shadow: inset 0 0 0 1px #d9d9d9;
+    --card-shadow-hover: inset 0 0 0 1px #d9d9d9;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .plate {
+    filter: none !important;
+    mix-blend-mode: normal !important;
+  }
+
+  .rail-viewport,
+  .stage-wrap {
+    height: auto !important;
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  .rail {
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+
+  .rail-col {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    break-inside: avoid;
+    page-break-after: always;
+  }
+}
