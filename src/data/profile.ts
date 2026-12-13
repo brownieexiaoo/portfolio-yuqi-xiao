@@ -33,9 +33,17 @@ export interface ProjectImageCover {
   badge: string;
 }
 
+export interface ProjectArchitectureImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
 export interface Project {
   id: string;
   num: string;
+  category: "opensource" | "enterprise";
+  badge?: string;
   name: string;
   period: string;
   role: string;
@@ -44,6 +52,7 @@ export interface Project {
   results: string[];
   cover: "infra" | "edu" | "assistant" | "report" | null;
   imageCover?: ProjectImageCover;
+  architectureImage?: ProjectArchitectureImage;
   video?: ProjectVideo;
   links?: ProjectLink[];
   workflowGroups?: ProjectWorkflowGroup[];
@@ -95,13 +104,121 @@ export const profile = {
   ],
   projects: [
     {
-      id: "p1",
+      id: "omni-mem",
       num: "01",
-      name: "企业级 AI 中台与工作流矩阵",
-      period: "2024.08 – 2025.02",
+      category: "opensource",
+      badge: "MIT 开源",
+      name: "omni-mem：跨 Agent 轻量记忆框架",
+      period: "2026.12 – 至今",
+      role: "独立设计 · 多 Agent 协同",
+      summary:
+        "面向多 Coding Agent 协作的纯 Markdown 本地记忆方案。不引入重型后台，所有工具共用统一入口与操作 Skill，并支持借 Git 私有仓库实现多设备同步与版本回溯。",
+      decisions: [
+        {
+          q: "为什么坚持纯标准 Markdown，而不是引入向量库或重型记忆系统？",
+          a: "聚焦多 Agent 协作中的高频续接场景，避免重型记忆系统带来的上下文与维护负担。纯标准 Markdown 不绑定特定工具，项目文档留在原目录、台账只记路径与断点，且可借 Git 私有仓库低成本实现多设备同步与版本回溯，以克制边界换取零额外运行成本。",
+        },
+        {
+          q: "如何在自动沉淀与防打扰、防失控之间划定人机边界？",
+          a: "开工按需读取而非全量灌入，收工仅在出现纠错、新偏好或阶段进展时触发轻提示记账，无增量不打扰；配合超量压缩、长期未用规则冷归档与周体检逐条人工确认，平衡沉淀效率与可控性。",
+        },
+        {
+          q: "为什么用本地只读 MCP 替代多端 Hook，且看板刻意不做转化率？",
+          a: "针对“生效规则不留写入记录、难以评估使用情况”的盲区，相比维护多套易失效的客户端私有钩子，单个零依赖本地只读 MCP 更轻量，并能严格区分文件读取与规则生效。看板不堆砌指标、无数据直接留空，仅突出异常水位并支持点击直达原始 Markdown 核对。",
+        },
+      ],
+      results: [
+        "已在日常使用的 4 个主力 Agent（Antigravity / Codex / Pi / omp）中稳定运转，跨工具切换不再反复交代上下文",
+        "通过按需分级读取、有增量轻提示与周体检逐条确认，持续沉淀并收口规则，避免上下文膨胀",
+        "底层纯标准 Markdown 天然支持 Git 版本管理，推送至云端私有仓库即可零额外成本多设备同步",
+        "配套免登录单页只读体验看板（内置 30 天脱敏示例库）与 58s 产品演示短片",
+      ],
+      cover: null,
+      imageCover: {
+        src: "/media/omni-mem-poster.webp",
+        alt: "omni-mem 跨 Agent 轻量个人记忆框架演示封面",
+        badge: "MIT 开源 · 含 0:58 演示短片",
+      },
+      architectureImage: {
+        src: "/generated/project-omni-mem-arch.webp",
+        alt: "omni-mem 跨 Agent 轻量个人记忆架构图",
+        caption:
+          "整体架构：多 Agent 共用统一入口与 Skill，按需分级加载，配合只读本地 MCP 与 Git 私有仓库同步。",
+      },
+      video: {
+        src: "/media/omni-mem-demo.mp4",
+        poster: "/media/omni-mem-poster.webp",
+        duration: "0:58",
+        label: "产品概览短片",
+        note: "58 秒产品概览短片：展示纯 Markdown 跨 Agent 共用、按需加载、周体检机制与单页只读看板。",
+      },
+      links: [
+        {
+          label: "GitHub 开源仓库",
+          href: "https://github.com/brownieexiaoo/omni-mem",
+        },
+        {
+          label: "在线只读体验看板",
+          href: "https://brownieexiaoo.github.io/omni-mem/dashboard/demo.html",
+        },
+      ],
+      tags: ["Agent 记忆", "上下文治理", "本地 MCP", "多 Agent 协同", "MIT 开源"],
+    },
+    {
+      id: "p6",
+      num: "02",
+      category: "opensource",
+      badge: "MIT 开源",
+      name: "饰品积木式出图 Skill（开源）",
+      period: "2026.11 – 至今",
+      role: "独立设计 · 工作流封装",
+      summary:
+        "将「产品保真底座」与 P/O/L 风格积木解耦的开源跨 Agent 技能包：先做 3:4 白底板提取（Python + macOS Vision 原生抠图辅助）锁定饰品结构，配套 manifest 驱动对照板/店铺流拼图脚本、4 项验收红线、3 份通用 SOP 与空库建库模板，隔离只读安装包与本地业务工作区，并配 Python 单测与 GitHub Actions CI 自动校验。",
+      decisions: [
+        {
+          q: "为什么要把产品保真底座与 P/O/L 风格积木解耦",
+          a: "饰品出图最怕“好看但变款”：先通过 3:4 白底板提取脚本（Python + macOS Vision 原生抠图辅助）锁定产品结构与真实比例，再将人物（P）、穿搭（O）、光影（L）拆成可组合积木，配合五段式提示词拼装、4 项验收红线及 manifest 驱动对照板/店铺流拼图脚本，同图位按批次版本递增留痕，既保证结构不失真，又能稳定复用风格组合。",
+        },
+        {
+          q: "为什么做只读安装包与业务工作区隔离 + CI 自动校验",
+          a: "沉淀 3 份通用 SOP 与空库建库模板，把只读安装包与本地业务工作区彻底隔离，让开源用户开箱即用而不污染包体或混入私有数据；配套 Python 单元测试与 GitHub Actions CI 自动校验守住脚本契约与版本化批处理逻辑，让 Skill 具备跨 Agent 长期复用能力。",
+        },
+      ],
+      results: [
+        "MIT 开源跨 Agent 技能包 · Python 单测与 GitHub Actions CI 自动校验",
+        "沉淀 3 份通用 SOP 与空库建库模板 · 只读安装包与业务工作区隔离",
+        "基于 Remotion 制作 47s 产品演示短片并落地个人主页",
+      ],
+      cover: null,
+      imageCover: {
+        src: "/media/jewelry-skill-poster.webp",
+        alt: "饰品积木式出图 Skill 演示封面：产品保真底座与 P/O/L 风格积木组合",
+        badge: "MIT 开源 · 含 0:47 演示短片",
+      },
+      video: {
+        src: "/media/jewelry-skill-demo.mp4",
+        poster: "/media/jewelry-skill-poster.webp",
+        duration: "0:47",
+        label: "产品演示短片",
+        note: "47 秒产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
+      },
+      links: [
+        {
+          label: "GitHub 开源仓库",
+          href: "https://github.com/brownieexiaoo/jewelry-image-workflow",
+        },
+      ],
+      tags: ["Agent Skill", "开源项目", "工作流工程化", "图像一致性"],
+    },
+    {
+      id: "p1",
+      num: "03",
+      category: "enterprise",
+      name: "企业级 AI 中台、工作流与测评体系",
+      period: "2024.08 – 2026.04",
       role: "主导选型与中台设计",
       summary:
-        "基于 Dify 私有化部署搭建公司级 AI 中台，统一接入标准并补齐权限管控、多租户隔离与并发调度；同步搭建 AI 测评一体化平台，并在中台落地 11 条覆盖标注、答疑、主观题精批与学情交付的教育垂直 Dify 工作流。",
+        "基于 Dify 私有化部署搭建公司级 AI 中台，统一接入标准并补齐权限管控、多租户隔离与并发调度；同步搭建 AI 测评一体化平台，在中台落地 11 条教育垂直 Dify 工作流，并用 Vibe Coding 将周学情报告脚本封装为业务侧可自助使用的异步 Web 工作台。",
       decisions: [
         {
           q: "为什么选 Dify，而不是继续自研",
@@ -111,11 +228,16 @@ export const profile = {
           q: "中台如何支撑多业务线落地",
           a: "各业务线统一接入模型与成本监控，投产前必过测评平台回归；并在统一底座上沉淀 11 条教育垂直 Dify 工作流，避免重复造接入层。",
         },
+        {
+          q: "为什么用 Vibe Coding 把学情报告脚本封装成业务自助工作台",
+          a: "周学情报告原本由个人写脚本调 Dify 工作流导出；业务需求变多后，该场景痛点具体、流程清晰、边界明确，正适合 AI Coding 快速交付，封装为支持批量提交、异步生成、进度可看、失败可重试的业务自助 Web 工具，实现可追踪、可复用。",
+        },
       ],
       results: [
         "11 条教育垂直 Dify 工作流落地中台",
         "统一 AI 接入标准、权限隔离与成本监控",
         "测评平台：投产前评估 · 迭代回归",
+        "Vibe Coding 学情自助工作台：批量异步生成，显著减少重复导出整理耗时",
       ],
       cover: "infra",
       imageCover: {
@@ -167,17 +289,18 @@ export const profile = {
           title: "家校学情交付",
           items: [
             {
-              name: "学情数据与双 DOCX 诊断报告批量输出",
-              detail: "拉取周学情数据，批量生成家长诊断与数据依据两份 DOCX",
+              name: "周学情双 DOCX 诊断报告 · Vibe Coding 自助工作台",
+              detail: "拉取周学情数据批量生成家长诊断与数据依据双 DOCX，并用 Vibe Coding 封装为业务自助 Web 工作台（批量提交、异步生成、进度可看、失败可重试）",
             },
           ],
         },
       ],
-      tags: ["Dify 私有化", "11 条工作流", "AI-Infra", "权限 / 多租户", "测评体系"],
+      tags: ["Dify 私有化", "11 条工作流", "AI-Infra", "权限 / 多租户", "测评体系", "Vibe Coding"],
     },
     {
       id: "p2",
-      num: "02",
+      num: "04",
+      category: "enterprise",
       name: "妙博士 AI 助学机与英语智能命题系统",
       period: "2024.08 – 2026.07",
       role: "AIGC 产品经理",
@@ -196,7 +319,8 @@ export const profile = {
     },
     {
       id: "p3",
-      num: "03",
+      num: "05",
+      category: "enterprise",
       name: "小风智能助手（内部知识库 Agent）",
       period: "2025.01 – 2025.03",
       role: "产品负责人",
@@ -208,68 +332,6 @@ export const profile = {
       results: ["新人培训周期缩短 60%", "市场侧素材获取效率提升"],
       cover: "assistant",
       tags: ["知识库 Agent", "Prompt 工程", "向量化"],
-    },
-    {
-      id: "p4",
-      num: "04",
-      name: "学情报告批量生成（AI Coding 实战）",
-      period: "2026.03 – 2026.04",
-      role: "独立构建",
-      summary:
-        "学情报告原本由我自己写脚本调 Dify 工作流导出。业务需求变多后，用 Vibe Coding 把这条流程封装成业务侧可自助使用的 Web 工具：批量提交、异步生成、进度可看、失败可重试。",
-      decisions: [
-        {
-          q: "为什么自己写",
-          a: "痛点具体、流程清晰、边界明确——正适合 AI Coding 快速交付，将原本依赖手动跑脚本的流程封装成业务侧自助工作台。",
-        },
-      ],
-      results: ["显著减少重复导出整理耗时", "业务自助 · 可追踪 · 可复用"],
-      cover: "report",
-      tags: ["AI Coding", "Vibe Coding", "内部效率工具", "工作流封装"],
-    },
-    {
-      id: "p6",
-      num: "06",
-      name: "饰品积木式出图 Skill（开源）",
-      period: "2026.11 – 至今",
-      role: "独立设计 · MIT 开源",
-      summary:
-        "将「产品保真底座」与 P/O/L 风格积木解耦的开源跨 Agent 技能包：先做 3:4 白底板提取（Python + macOS Vision 原生抠图辅助）锁定饰品结构，配套 manifest 驱动对照板/店铺流拼图脚本、4 项验收红线、3 份通用 SOP 与空库建库模板，隔离只读安装包与本地业务工作区，并配 Python 单测与 GitHub Actions CI 自动校验。",
-      decisions: [
-        {
-          q: "为什么要把产品保真底座与 P/O/L 风格积木解耦",
-          a: "饰品出图最怕“好看但变款”：先通过 3:4 白底板提取脚本（Python + macOS Vision 原生抠图辅助）锁定产品结构与真实比例，再将人物（P）、穿搭（O）、光影（L）拆成可组合积木，配合五段式提示词拼装、4 项验收红线及 manifest 驱动对照板/店铺流拼图脚本，同图位按批次版本递增留痕，既保证结构不失真，又能稳定复用风格组合。",
-        },
-        {
-          q: "为什么做只读安装包与业务工作区隔离 + CI 自动校验",
-          a: "沉淀 3 份通用 SOP 与空库建库模板，把只读安装包与本地业务工作区彻底隔离，让开源用户开箱即用而不污染包体或混入私有数据；配套 Python 单元测试与 GitHub Actions CI 自动校验守住脚本契约与版本化批处理逻辑，让 Skill 具备跨 Agent 长期复用能力。",
-        },
-      ],
-      results: [
-        "MIT 开源跨 Agent 技能包 · Python 单测与 GitHub Actions CI 自动校验",
-        "沉淀 3 份通用 SOP 与空库建库模板 · 只读安装包与业务工作区隔离",
-        "基于 Remotion 制作 47s 产品演示短片并落地个人主页",
-      ],
-      cover: null,
-      imageCover: {
-        src: "/media/jewelry-skill-poster.webp",
-        alt: "饰品积木式出图 Skill 演示封面：产品保真底座与 P/O/L 风格积木组合",
-        badge: "MIT 开源 · 含 0:47 演示短片",
-      },
-      video: {
-        src: "/media/jewelry-skill-demo.mp4",
-        poster: "/media/jewelry-skill-poster.webp",
-        duration: "0:47",
-        label: "产品演示短片",
-        note: "47 秒产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
-      },
-      links: [
-        {
-          label: "GitHub 开源仓库",
-          href: "https://github.com/brownieexiaoo/jewelry-image-workflow",
-        },
-      ],
-      tags: ["Agent Skill", "开源项目", "工作流工程化", "图像一致性"],
     },
   ] as Project[],
   methods: [

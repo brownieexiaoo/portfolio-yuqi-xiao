@@ -4,10 +4,11 @@ import { Column, useRail } from "./Rail";
 import DottedGlobe from "./DottedGlobe";
 
 const heroLinks: Array<{ id: string; label: string; hasVideo?: boolean }> = [
+  { id: "omni-mem", label: "omni-mem · 跨 Agent 轻量记忆框架", hasVideo: true },
+  { id: "p6", label: "饰品积木式出图 Skill（开源）", hasVideo: true },
   { id: "p1", label: "Dify 私有化中台 · 11 条工作流", hasVideo: true },
   { id: "p2", label: "妙博士助学机与 RAG 命题" },
   { id: "p3", label: "小风知识库 Agent" },
-  { id: "p6", label: "饰品积木式出图 Skill（开源）", hasVideo: true },
 ];
 
 export default function Hero() {
@@ -36,12 +37,12 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="relative z-10 my-auto flex flex-col gap-3 py-2">
-          <p className="cjk-strict max-w-[520px] text-[19px] font-medium leading-[30px] tracking-[-0.02em] text-ink stage:text-[26px] stage:leading-[38px]">
+        <div className="relative z-10 my-auto flex flex-col gap-2.5 py-1">
+          <p className="cjk-strict max-w-[520px] text-[19px] font-medium leading-[28px] tracking-[-0.02em] text-ink stage:text-[25px] stage:leading-[36px]">
             爱丁堡大学认知科学（AI）硕士，两年 AIGC 产品落地。擅长在模型能力、体验与成本之间做可验证的取舍。
           </p>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-0.5">
             <p className="text-[11px] uppercase tracking-[0.18em] text-ink3">代表项目</p>
             {heroLinks.map((link) => (
               <button

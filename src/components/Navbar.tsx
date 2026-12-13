@@ -6,8 +6,8 @@ import { useRail } from "./railContext";
 const navItems = [
   { id: "top", label: "介绍" },
   { id: "about", label: "成果与主线" },
-  { id: "projects", label: "项目作品" },
-  { id: "carousel", label: "架构拆解" },
+  { id: "opensource", label: "个人开源" },
+  { id: "projects", label: "企业实战" },
   { id: "methods", label: "方法手记" },
   { id: "experience", label: "经历与联系" },
 ];
@@ -15,8 +15,8 @@ const navItems = [
 const groupOf = (id: string) => {
   if (id === "top") return "top";
   if (id === "about" || id === "threads") return "about";
-  if (id === "projects" || /^p\d$/.test(id) || id === "skills") return "projects";
-  if (id === "carousel") return "carousel";
+  if (id === "opensource") return "opensource";
+  if (id === "projects" || /^p\d$/.test(id)) return "projects";
   if (id === "methods" || /^m\d$/.test(id)) return "methods";
   if (id === "experience" || id === "contact") return "experience";
   return "top";

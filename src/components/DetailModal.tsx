@@ -1,8 +1,8 @@
-import { useEffect, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
-import { profile, type Project } from "../data/profile";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X, ZoomIn } from "lucide-react";
+import { profile, type Project, type ProjectArchitectureImage } from "../data/profile";
 import { generatedAssets } from "../data/generatedAssets";
-import { Card, Tag } from "./Card";
+import { Card, SpriteIcon, Tag } from "./Card";
 import { useRail } from "./Rail";
 
 type Method = (typeof profile.methods)[number];
@@ -19,7 +19,7 @@ const stepClass =
 
 function StepBar({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
       {children}
     </div>
   );
@@ -29,10 +29,12 @@ function ProjectPanel({
   project,
   index,
   onOpen,
+  onZoom,
 }: {
   project: Project;
   index: number;
   onOpen: (id: string) => void;
+  onZoom: (image: ProjectArchitectureImage) => void;
 }) {
   const cover = project.cover ? coverMap[project.cover] : null;
 
@@ -43,7 +45,9 @@ function ProjectPanel({
   return (
     <>
       <div className="flex items-baseline gap-2.5 pr-10">
-        <span className="text-[12px] font-medium text-accent">项目案例</span>
+        <span className="text-[12px] font-medium text-accent">
+          {project.category === "opensource" ? "个人开源 · MIT" : "企业实战"}
+        </span>
         <span className="text-[12px] text-ink3">{project.period}</span>
       </div>
 
@@ -177,6 +181,44 @@ function ProjectPanel({
         </ul>
       </div>
 
+      {project.architectureImage && (
+        <div className="mt-5 border-t border-line pt-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[12px] font-medium text-ink2">架构图解</p>
+            <span className="print:hidden inline-flex items-center gap-1 text-[11px] text-ink3">
+              <ZoomIn size={11} />
+              点击查看大图
+            </span>
+          </div>
+          <figure className="mt-2.5">
+            <button
+              type="button"
+              onClick={() => onZoom(project.architectureImage!)}
+              aria-label={`点击查看大图：${project.architectureImage.alt}`}
+              className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-[#F8FAFC] p-2 text-left ring-1 ring-inset ring-line transition-shadow duration-200 hover:ring-ink3/40 [html[data-theme='dark']_&]:bg-[#E6ECF3]"
+            >
+              <img
+                src={project.architectureImage.src}
+                alt={project.architectureImage.alt}
+                className="max-h-[320px] w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.01] [html[data-theme='dark']_&]:brightness-[0.96] [html[data-theme='dark']_&]:contrast-[1.02]"
+              />
+              <span
+                aria-hidden
+                className="print:hidden pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium leading-none text-white/90 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100"
+              >
+                <ZoomIn size={11} />
+                查看大图
+              </span>
+            </button>
+            {project.architectureImage.caption && (
+              <figcaption className="mt-2 text-[11px] leading-5 text-ink3">
+                {project.architectureImage.caption}
+              </figcaption>
+            )}
+          </figure>
+        </div>
+      )}
+
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-[12px] font-medium text-ink2">产品决策</p>
         <div className="mt-2.5 space-y-3">
@@ -271,22 +313,203 @@ function MethodPanel({
   );
 }
 
+const SKILL_ICON_MAP: Record<string, string> = {
+  "Prompt 工程": "brand-gpt",
+  "RAG 工程": "brand-claude",
+  "Dify 工作流编排": "icon-workflow",
+  "Agent Skill 封装": "icon-layers",
+  "上下文管理": "brand-gemini",
+  "工具调用 / MCP": "brand-qwen",
+  "格式化约束输出": "brand-apifox",
+  "Token 成本监控": "icon-terminal",
+  "输出质量评估": "icon-badge-check",
+  "Codex / Antigravity": "icon-database-search",
+  "MVP 快速搭建": "icon-plug",
+  "Axure / Figma": "brand-figma",
+  "Python 数据分析": "brand-python",
+  "Postman / Apifox": "brand-postman",
+};
+
+type SkillGroup = {
+  code: string;
+  title: string;
+  items: readonly string[];
+  refs?: ReadonlyArray<{ id: string; label: string }>;
+};
+
+function SkillsPanel({
+  onOpenProject,
+  onNavigate,
+}: {
+  onOpenProject: (id: string) => void;
+  onNavigate: (sectionId: "opensource" | "projects") => void;
+}) {
+  const groups: SkillGroup[] = [
+    {
+      code: "01",
+      title: "AIGC 与 Agent 落地",
+      items: profile.stacks.aigc,
+      refs: [
+        { id: "omni-mem", label: "omni-mem" },
+        { id: "p1", label: "AI 中台" },
+        { id: "p2", label: "英语 RAG 命题" },
+      ],
+    },
+    {
+      code: "02",
+      title: "Vibe Coding 与多 Agent 协同",
+      items: profile.stacks.vibe,
+      refs: [
+        { id: "omni-mem", label: "omni-mem" },
+        { id: "p6", label: "饰品 Skill" },
+        { id: "p1", label: "学情自助工作台" },
+      ],
+    },
+    {
+      code: "03",
+      title: "产品方法与工具",
+      items: profile.stacks.product,
+    },
+  ];
+
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+
+  return (
+    <>
+      <div className="flex items-center gap-2 pr-10">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium text-ink2 ring-1 ring-inset ring-line">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
+          核心能力全景 · 3 组 {total} 项
+        </span>
+      </div>
+
+      <h2 className="mt-3 text-[20px] font-medium leading-7 text-ink">
+        AI 产品与工程协作能力栈
+      </h2>
+      <p className="mt-1 text-[13px] leading-6 text-ink2">
+        按实际落地场景归类，与简历及项目实证保持同一口径
+      </p>
+
+      <div className="mt-5">
+        {groups.map((group) => (
+          <section
+            key={group.code}
+            className="border-t border-line py-4 first:pt-4 last:pb-0"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[11px] font-medium tabular-nums text-accent">
+                  {group.code}
+                </span>
+                <h3 className="text-[13px] font-medium text-ink">{group.title}</h3>
+              </div>
+              <span className="text-[11px] tabular-nums text-ink3">
+                {group.items.length} 项
+              </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {group.items.map((label) => {
+                const icon = SKILL_ICON_MAP[label];
+                return (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-2 rounded-xl bg-subtle px-3 py-1.5 text-[12px] font-medium leading-5 text-ink ring-1 ring-inset ring-line"
+                  >
+                    {icon ? (
+                      <SpriteIcon name={icon} className="h-3.5 w-3.5 text-ink2" />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-ink3 opacity-50"
+                      />
+                    )}
+                    <span>{label}</span>
+                  </span>
+                );
+              })}
+            </div>
+
+            {group.refs && group.refs.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="mr-0.5 text-[11px] text-ink3">代表项目</span>
+                {group.refs.map((ref) => (
+                  <button
+                    key={`${group.code}-${ref.id}-${ref.label}`}
+                    type="button"
+                    onClick={() => onOpenProject(ref.id)}
+                    className="group inline-flex items-center gap-1 rounded-full bg-panel px-2.5 py-1 text-[11px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line transition-colors hover:bg-subtle hover:text-ink hover:ring-ink3"
+                  >
+                    <span>{ref.label}</span>
+                    <ArrowUpRight
+                      size={11}
+                      className="shrink-0 text-ink3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      <StepBar>
+        <span className="text-[12px] text-ink3">按板块浏览完整项目实证</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className={stepClass}
+            onClick={() => onNavigate("opensource")}
+          >
+            个人开源
+            <ArrowUpRight size={13} />
+          </button>
+          <button
+            type="button"
+            className={stepClass}
+            onClick={() => onNavigate("projects")}
+          >
+            企业实战
+            <ArrowUpRight size={13} />
+          </button>
+        </div>
+      </StepBar>
+    </>
+  );
+}
+
 export default function DetailModal() {
   const { modal, openModal, closeModal, goTo } = useRail();
+  const [zoomedImage, setZoomedImage] = useState<ProjectArchitectureImage | null>(null);
+
+  useEffect(() => {
+    setZoomedImage(null);
+  }, [modal]);
+
+  useEffect(() => {
+    if (!modal) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [modal]);
 
   useEffect(() => {
     if (!modal) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
+      if (e.key !== "Escape") return;
+      if (zoomedImage) {
+        setZoomedImage(null);
+      } else {
+        closeModal();
+      }
     };
     window.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
     };
-  }, [modal, closeModal]);
+  }, [modal, zoomedImage, closeModal]);
 
   if (!modal) return null;
 
@@ -300,86 +523,147 @@ export default function DetailModal() {
   const method = methodIndex >= 0 ? profile.methods[methodIndex] : undefined;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) closeModal();
-      }}
-    >
+    <>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={
-          project?.name ?? method?.name ?? (thread ? `主线 · ${thread.label}` : "详情")
-        }
-        className="w-full max-w-[680px]"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) closeModal();
+        }}
       >
-        <Card
-          bento
-          interactive={false}
-          className="relative max-h-[84dvh] w-full overflow-y-auto p-6 md:p-8"
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            modal.type === "skills"
+              ? "核心能力与工具全景"
+              : (project?.name ?? method?.name ?? (thread ? `主线 · ${thread.label}` : "详情"))
+          }
+          className="w-full max-w-[680px]"
+        >
+          <Card
+            bento
+            interactive={false}
+            className="relative max-h-[84dvh] w-full overflow-y-auto p-6 md:p-8"
+          >
+            <button
+              type="button"
+              aria-label="关闭详情"
+              onClick={closeModal}
+              autoFocus
+              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-subtle text-ink2 ring-1 ring-inset ring-line transition-colors hover:text-ink"
+            >
+              <X size={14} />
+            </button>
+
+            {project && (
+              <ProjectPanel
+                key={project.id}
+                project={project}
+                index={projectIndex}
+                onOpen={(id) => openModal({ type: "project", id })}
+                onZoom={setZoomedImage}
+              />
+            )}
+
+            {method && (
+              <MethodPanel
+                method={method}
+                index={methodIndex}
+                onOpen={(id) => openModal({ type: "method", id })}
+              />
+            )}
+
+            {modal.type === "skills" && (
+              <SkillsPanel
+                onOpenProject={(id) => openModal({ type: "project", id })}
+                onNavigate={(sectionId) => {
+                  closeModal();
+                  goTo(sectionId);
+                }}
+              />
+            )}
+
+            {thread && (
+              <>
+                <div className="flex items-center gap-2 pr-10">
+                  <span className="inline-flex items-center rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium text-ink2 ring-1 ring-inset ring-line">
+                    主线 · {thread.label}
+                  </span>
+                </div>
+
+                <h2 className="mt-3 text-[20px] font-medium leading-7 text-ink">{thread.line}</h2>
+                <p className="mt-2 text-[14px] leading-7 text-ink2">{thread.detail}</p>
+
+                <div className="mt-4 rounded-xl bg-subtle p-3.5">
+                  <p className="text-[11px] font-medium text-ink3">关联项目</p>
+                  <p className="mt-1 text-[13px] leading-5 text-ink2">{thread.projectRef}</p>
+                </div>
+
+                <StepBar>
+                  <span className="text-[12px] text-ink3">在作品列中查看细节</span>
+                  <button
+                    type="button"
+                    className={stepClass}
+                    onClick={() => {
+                      closeModal();
+                      goTo("projects");
+                    }}
+                  >
+                    查看相关项目
+                    <ArrowUpRight size={13} />
+                  </button>
+                </StepBar>
+              </>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      {zoomedImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`架构大图：${zoomedImage.alt}`}
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-8"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={() => setZoomedImage(null)}
         >
           <button
             type="button"
-            aria-label="关闭详情"
-            onClick={closeModal}
-            autoFocus
-            className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-subtle text-ink2 ring-1 ring-inset ring-line transition-colors hover:text-ink"
+            aria-label="关闭大图"
+            onClick={(e) => {
+              e.stopPropagation();
+              setZoomedImage(null);
+            }}
+            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/20 transition-colors hover:bg-white/20 sm:right-6 sm:top-6"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
 
-          {project && (
-            <ProjectPanel
-              key={project.id}
-              project={project}
-              index={projectIndex}
-              onOpen={(id) => openModal({ type: "project", id })}
-            />
-          )}
+          <div
+            className="flex max-h-[86dvh] w-full max-w-[1160px] flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              onClick={() => setZoomedImage(null)}
+              className="cursor-zoom-out overflow-hidden rounded-2xl bg-[#F8FAFC] p-3 shadow-2xl ring-1 ring-inset ring-white/15 sm:p-4 [html[data-theme='dark']_&]:bg-[#E6ECF3]"
+            >
+              <img
+                src={zoomedImage.src}
+                alt={zoomedImage.alt}
+                className="max-h-[76dvh] w-auto max-w-full rounded-xl object-contain [html[data-theme='dark']_&]:brightness-[0.96] [html[data-theme='dark']_&]:contrast-[1.02]"
+              />
+            </div>
 
-          {method && (
-            <MethodPanel
-              method={method}
-              index={methodIndex}
-              onOpen={(id) => openModal({ type: "method", id })}
-            />
-          )}
-
-          {thread && (
-            <>
-              <div className="flex items-center gap-2 pr-10">
-                <span className="inline-flex items-center rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium text-ink2 ring-1 ring-inset ring-line">
-                  主线 · {thread.label}
-                </span>
-              </div>
-
-              <h2 className="mt-3 text-[20px] font-medium leading-7 text-ink">{thread.line}</h2>
-              <p className="mt-2 text-[14px] leading-7 text-ink2">{thread.detail}</p>
-
-              <div className="mt-4 rounded-xl bg-subtle p-3.5">
-                <p className="text-[11px] font-medium text-ink3">关联项目</p>
-                <p className="mt-1 text-[13px] leading-5 text-ink2">{thread.projectRef}</p>
-              </div>
-
-              <StepBar>
-                <span className="text-[12px] text-ink3">在作品列中查看细节</span>
-                <button
-                  type="button"
-                  className={stepClass}
-                  onClick={() => {
-                    closeModal();
-                    goTo("projects");
-                  }}
-                >
-                  查看相关项目
-                  <ArrowUpRight size={13} />
-                </button>
-              </StepBar>
-            </>
-          )}
-        </Card>
-      </div>
-    </div>
+            {zoomedImage.caption && (
+              <p className="mt-3 max-w-3xl text-center text-[12px] leading-5 text-white/80">
+                {zoomedImage.caption}
+              </p>
+            )}
+            <p className="mt-1 text-[11px] text-white/50">点击图片或按 Esc 关闭大图</p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

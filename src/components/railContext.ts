@@ -4,6 +4,7 @@ export type ModalTarget =
   | { type: "project"; id: string }
   | { type: "method"; id: string }
   | { type: "thread"; id: string }
+  | { type: "skills" }
   | null;
 
 export type RailApi = {

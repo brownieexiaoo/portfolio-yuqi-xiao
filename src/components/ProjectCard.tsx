@@ -22,8 +22,10 @@ const HIGHLIGHT: Record<string, string> = {
   p4: "AI Coding 自助台",
 };
 const DOMAIN_TAG: Record<string, string> = {
+  "omni-mem": "开源记忆",
   p1: "AI 中台",
   p2: "教育 AI",
+  p3: "知识库 Agent",
   p6: "开源 Skill",
 };
 
@@ -129,7 +131,7 @@ function HoverVideoMedia({
           <img
             src={posterSrc}
             alt={posterAlt}
-            loading="lazy"
+            loading="eager"
             className={`h-full w-full object-cover ${darkToneClass}`}
           />
         )}
@@ -196,7 +198,7 @@ function VideoStatusPill({
   );
 }
 
-export type ProjectCardVariant = "tall" | "compact" | "wide";
+export type ProjectCardVariant = "tall" | "wide" | "wideTall" | "medium" | "compact";
 
 export default function ProjectCard({
   project,
@@ -222,7 +224,7 @@ export default function ProjectCard({
             src={cover.src}
             alt=""
             aria-hidden
-            loading="lazy"
+            loading="eager"
             className="plate pointer-events-none absolute -bottom-3 -right-3 hidden h-24 w-24 object-cover opacity-[0.12] stage:block"
           />
         )}
@@ -247,15 +249,69 @@ export default function ProjectCard({
     );
   }
 
-  if (variant === "wide") {
+  if (variant === "medium") {
+    return (
+      <Card
+        onClick={open}
+        className="group flex w-full flex-col justify-between gap-3.5 overflow-hidden p-5 stage:h-[391px] print:h-auto"
+      >
+        <div className="relative h-[146px] w-full shrink-0 overflow-hidden rounded-2xl bg-subtle">
+          {cover && (
+            <img
+              src={cover.src}
+              alt={cover.alt}
+              loading="eager"
+              className="plate h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+          )}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10"
+          />
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium leading-4 text-white/85 backdrop-blur-sm">
+            {DOMAIN_TAG[project.id] ?? project.tags[0]} · {project.period}
+          </span>
+          <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-20px)] truncate rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] leading-4 text-white/70 backdrop-blur-sm">
+            概念示意图 · 非产品截图
+          </span>
+          <span className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/55 backdrop-blur-sm">
+            <ArrowUpRight className="h-3.5 w-3.5 text-white/70 transition-colors group-hover:text-white" />
+          </span>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] leading-4 text-ink2">{project.role}</p>
+          <h3 className="mt-1 line-clamp-1 text-[17px] font-medium leading-6 text-ink">
+            {project.name}
+          </h3>
+          <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-5 text-ink2">
+            {project.summary}
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-2.5">
+          <span className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-full bg-subtle px-2.5 py-0.5 text-[11px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
+            <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+            <span className="truncate">{HIGHLIGHT[project.id] ?? project.results[0]}</span>
+          </span>
+          <span className="shrink-0 text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
+            点击查看决策追问 →
+          </span>
+        </div>
+      </Card>
+    );
+  }
+
+  if (variant === "wideTall") {
     const previewSrc = project.imageCover?.src ?? project.video?.poster;
     const previewAlt = project.imageCover?.alt ?? project.name;
+    const hasLiveDemo = Boolean(project.links && project.links.length > 1);
 
     return (
       <div
         onMouseEnter={project.video ? () => setHovering(true) : undefined}
         onMouseLeave={project.video ? () => setHovering(false) : undefined}
-        className="w-full stage:h-[188px] print:h-auto"
+        className="w-full stage:h-[252px] print:h-auto"
       >
         <Card
           onClick={open}
@@ -263,38 +319,48 @@ export default function ProjectCard({
         >
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 stage:h-full">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <p className="text-[11px] leading-4 text-ink3">
                   {project.period} · {project.role}
                 </p>
-                {project.links && project.links.length > 0 && (
+                {project.category === "opensource" && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
                     <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
-                    GitHub · MIT
+                    {project.badge ?? "MIT 开源"}
                   </span>
                 )}
               </div>
-              <h3 className="mt-1 truncate text-[17px] font-medium leading-6 text-ink">
+              <h3 className="mt-1.5 line-clamp-2 text-[17px] font-medium leading-[23px] text-ink">
                 {project.name}
               </h3>
-              <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-ink2">
+              <p className="mt-1.5 line-clamp-3 text-[12px] leading-[19px] text-ink2">
                 {project.summary}
               </p>
             </div>
-            <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
-              {project.video
-                ? `点击观看 ${project.video.duration} 演示与架构 →`
-                : "点击查看项目详情 →"}
-            </p>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
+                {project.video
+                  ? `点击观看 ${project.video.duration} 演示与详情 →`
+                  : "点击查看项目详情 →"}
+              </p>
+              {hasLiveDemo && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
+                  <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
+                  含在线体验看板
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="relative h-[148px] w-full shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line stage:h-full stage:w-[236px]">
+          <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line stage:aspect-auto stage:h-[188px] stage:w-[264px]">
             {project.video ? (
               <HoverVideoMedia
                 posterSrc={previewSrc}
                 posterAlt={previewAlt}
                 video={project.video}
                 hovering={isCardHovered}
+                toneForDark={project.id === "omni-mem"}
                 renderOverlay={(isPlaying) => (
                   <>
                     <div
@@ -326,7 +392,112 @@ export default function ProjectCard({
                   <img
                     src={previewSrc}
                     alt={previewAlt}
-                    loading="lazy"
+                    loading="eager"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                )}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/10"
+                />
+              </>
+            )}
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (variant === "wide") {
+    const previewSrc = project.imageCover?.src ?? project.video?.poster;
+    const previewAlt = project.imageCover?.alt ?? project.name;
+    const hasLiveDemo = Boolean(project.links && project.links.length > 1);
+
+    return (
+      <div
+        onMouseEnter={project.video ? () => setHovering(true) : undefined}
+        onMouseLeave={project.video ? () => setHovering(false) : undefined}
+        className="w-full stage:h-[188px] print:h-auto"
+      >
+        <Card
+          onClick={open}
+          className="group flex h-full w-full flex-col gap-4 p-5 stage:flex-row stage:items-center stage:justify-between stage:gap-5 print:h-auto"
+        >
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 stage:h-full">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[11px] leading-4 text-ink3">
+                  {project.period} · {project.role}
+                </p>
+                {project.category === "opensource" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
+                    <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
+                    {project.badge ?? "MIT 开源"}
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-1 truncate text-[17px] font-medium leading-6 text-ink">
+                {project.name}
+              </h3>
+              <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-ink2">
+                {project.summary}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
+                {project.video
+                  ? `点击观看 ${project.video.duration} 演示与架构 →`
+                  : "点击查看项目详情 →"}
+              </p>
+              {hasLiveDemo && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
+                  <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
+                  含在线体验看板
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="relative h-[148px] w-full shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line stage:h-full stage:w-[236px]">
+            {project.video ? (
+              <HoverVideoMedia
+                posterSrc={previewSrc}
+                posterAlt={previewAlt}
+                video={project.video}
+                hovering={isCardHovered}
+                toneForDark={project.id === "omni-mem"}
+                renderOverlay={(isPlaying) => (
+                  <>
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/10"
+                    />
+                    <span
+                      aria-hidden
+                      className={`pointer-events-none absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-md transition-all duration-300 ${
+                        isPlaying
+                          ? "scale-95 opacity-0"
+                          : "opacity-0 group-hover:scale-105 group-hover:opacity-100"
+                      }`}
+                    >
+                      <Play className="ml-0.5 h-4 w-4 fill-current" />
+                    </span>
+                    <VideoStatusPill
+                      isPlaying={isPlaying}
+                      idleLabel={`${project.video!.duration} 演示`}
+                      duration={project.video!.duration}
+                      className="absolute bottom-2 right-2"
+                    />
+                  </>
+                )}
+              />
+            ) : (
+              <>
+                {previewSrc && (
+                  <img
+                    src={previewSrc}
+                    alt={previewAlt}
+                    loading="eager"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                 )}
@@ -403,7 +574,7 @@ export default function ProjectCard({
                 <img
                   src={project.imageCover.src}
                   alt={project.imageCover.alt}
-                  loading="lazy"
+                  loading="eager"
                   className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] ${
                     isBlueprintCover
                       ? "[html[data-theme='dark']_&]:brightness-[0.9] [html[data-theme='dark']_&]:contrast-[1.04]"
@@ -414,7 +585,7 @@ export default function ProjectCard({
                 <img
                   src={cover.src}
                   alt={cover.alt}
-                  loading="lazy"
+                  loading="eager"
                   className="plate h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               ) : null}

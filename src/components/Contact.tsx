@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy, Download, Mail, Send } from "lucide-react";
 import { profile } from "../data/profile";
 import { Card, GitHubIcon } from "./Card";
-import { Column } from "./Rail";
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -22,8 +21,7 @@ export default function Contact() {
   };
 
   return (
-    <Column id="contact" index="07" label="联系" size="sm">
-      <div className="flex w-full flex-col gap-4 stage:h-[520px] print:h-auto">
+    <div id="contact" className="flex w-full flex-col gap-4 stage:h-[520px] print:h-auto">
         {/* 上卡：完整卡通形象名片卡（左侧状态与身份，右侧无框全身立绘，微点阵呼应首屏地球） */}
         <Card
           className="group relative flex min-h-[188px] flex-col justify-between overflow-hidden p-5 stage:h-[196px] print:h-auto"
@@ -160,7 +158,6 @@ export default function Contact() {
             下载简历 PDF
           </a>
         </Card>
-      </div>
-    </Column>
+    </div>
   );
 }

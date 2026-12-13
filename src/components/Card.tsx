@@ -29,7 +29,7 @@ export function Card({
   );
 }
 
-/** Local SVG sprite glyph from /assets/skills-sprite.svg */
+/** Local SVG sprite glyph inlined once in App.tsx from src/assets/skills-sprite.svg */
 export function SpriteIcon({
   name,
   className = "h-5 w-5",
@@ -39,7 +39,7 @@ export function SpriteIcon({
 }) {
   return (
     <svg aria-hidden="true" className={`shrink-0 ${className}`}>
-      <use href={`/assets/skills-sprite.svg#${name}`} />
+      <use href={`#${name}`} />
     </svg>
   );
 }

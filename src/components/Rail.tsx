@@ -43,6 +43,9 @@ const WIDTHS = {
   bento: "stage:w-[428px]",
   carousel: "stage:w-[426px]",
   intro: "stage:w-[711px]",
+  opensource: "stage:w-[615px]",
+  enterprise: "stage:w-[1082px]",
+  closing: "stage:w-[656px]",
   work: "stage:w-[1347px]",
   wide: "stage:w-[720px]",
 } as const;
@@ -106,7 +109,7 @@ export function Column({
             className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
               isActive
                 ? "bg-accent shadow-[0_0_8px_var(--accent)]"
-                : "bg-ink3/40 group-hover/col:bg-ink2"
+                : "bg-ink3 opacity-40 group-hover/col:bg-ink2 group-hover/col:opacity-100"
             }`}
           />
           <span className="tracking-[0.03em]">{label}</span>
