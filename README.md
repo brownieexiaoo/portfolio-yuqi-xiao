@@ -28,10 +28,9 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · Framer Motion · lucide-re
 
 ## 响应式
 
-- `>= 860px`：横向 Bento 舞台（支持纵向滚轮、触控板两指横滑、`Shift + 滚轮` 与键盘 `←` / `→` 驱动横向位移；顶部悬浮章节胶囊、底部署名与邮箱/GitHub 图标、右下角导出与简历胶囊）。
-- `< 860px`：改为**纵向文档流**，模块全宽堆叠、模块间距 `48px`，顶部固定双胶囊（左侧主题切换 + 右侧一键复制邮箱与简历 PDF 下载），桌面右下角导出胶囊隐藏，收尾联系卡与底栏保留完整入口。
-- 断点统一使用自定义 `stage: 860px`，与 `Rail.tsx` 里 `matchMedia("(min-width: 860px)")` 的判断保持一致；改布局时两处要一起改。
-- 卡片在窄屏使用自适应高度，仅在 `stage:`（`>= 860px`）下启用 `stage:h-[520px]` 等桌面 Bento 固定尺寸，避免窄屏和平板端内容被裁切或横向溢出。
+- 视口宽度 ≥ 860px 且高度 ≥ 660px：横向 Bento 舞台，支持纵向滚轮、触屏与触控板横滑、`Shift + 滚轮` 和键盘方向键。导航跳转与高亮共用章节位置。高度 660–735px 时收紧上下控件的边距，为章节标签留出空间。
+- 其余视口：纵向堆叠，内容区最大宽度 860px，卡片高度自适应。顶部保留主题切换、复制邮箱与简历下载；底部保留联系卡。横竖屏切换时保留当前章节。
+- 修改横向舞台断点时，同步更新 `tailwind.config.js` 的 `stage` 与 `Rail.tsx` 的 `STAGE_QUERY`。
 
 舞台与固定层：`Rail.tsx`（520px 居中舞台 + `Column` + `useRail`）、`railContext.ts`（主题与详情弹窗状态）、`DetailModal.tsx`（项目 16:9 演示视频 / `omni-mem` 架构大图点击放大 / 工作流清单 / 3 组 20 项能力全景 / 方法 / 主线详情弹窗）、`Navbar.tsx`（顶部居中 64×36 暗/亮色切换胶囊 + 6 章节跳转）、`StageChrome.tsx`（底部居中署名与邮箱复制 / GitHub 图标）、`FloatingBrandExport.tsx`（右下角 PDF 导出与简历下载）、`Card.tsx`（卡片基元、`GitHubIcon` 与内联 `SpriteIcon`）。
 

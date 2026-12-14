@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -13,23 +14,29 @@ export { useRail };
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
-const columnsOf = (root: ParentNode = document) =>
-  Array.from(root.querySelectorAll<HTMLElement>("[data-col]"));
+const STAGE_QUERY = "(min-width: 860px) and (min-height: 660px)";
 
-function activeColumnAt(cols: HTMLElement[], probe: number, atEnd: boolean) {
-  if (cols.length === 0) return "top";
-  if (atEnd) return cols[cols.length - 1].id;
-  let current = cols[0].id;
-  for (const c of cols) if (c.offsetLeft <= probe) current = c.id;
-  return current;
+// Share the same stops for navigation and highlighting. Distribute the available
+// travel across all sections so the last two never collapse onto the same stop.
+function chapterStops(cols: HTMLElement[], travel: number) {
+  const inset = cols[0].offsetLeft;
+  const last = cols[cols.length - 1].offsetLeft - inset;
+  const usable = window.innerWidth - 2 * inset;
+  return cols.map((col) => {
+    const start = col.offsetLeft - inset;
+    const proportional = (start / last) * travel;
+    // Keep each card fully visible when possible; start wide sections at the left.
+    const earliest = start - Math.max(0, usable - col.offsetWidth);
+    return { id: col.id, x: Math.max(earliest, proportional) };
+  });
 }
 
 function useIsDesktop() {
   const [desktop, setDesktop] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(min-width: 860px)").matches
+    () => typeof window !== "undefined" && window.matchMedia(STAGE_QUERY).matches
   );
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 860px)");
+    const mq = window.matchMedia(STAGE_QUERY);
     const sync = () => setDesktop(mq.matches);
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
@@ -97,6 +104,7 @@ export function Column({
       {index && (
         <button
           type="button"
+          aria-current={isActive ? "location" : undefined}
           onClick={() => goTo(id)}
           className={`no-print relative mb-2.5 flex w-fit items-center gap-2 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-300 stage:absolute stage:-top-8 stage:left-0.5 stage:mb-0 ${
             isActive
@@ -131,6 +139,7 @@ export default function Rail({
   const desktop = useIsDesktop();
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
+  const stops = useRef<ReturnType<typeof chapterStops>>([]);
   const [activeId, setActiveId] = useState("top");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [modal, setModal] = useState<ModalTarget>(null);
@@ -152,94 +161,99 @@ export default function Rail({
   }, []);
 
   const goTo = useCallback(
-    (id: string) => {
+    (id: string, immediate = false) => {
       const el = document.getElementById(id);
       if (!el) return;
-      const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
+      const behavior = immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
         : "smooth";
       if (desktop) {
         const stage = stageRef.current;
         if (!stage) return;
         const top = stage.getBoundingClientRect().top + window.scrollY;
-        const targetOffset = Math.max(0, el.offsetLeft - 72);
-        window.scrollTo({ top: top + targetOffset, behavior: smooth });
+        const chapter = el.closest("[data-col]")?.id;
+        const target = stops.current.find((stop) => stop.id === chapter);
+        if (!target) return;
+        if (stage.offsetHeight <= window.innerHeight) setActiveId(target.id);
+        window.scrollTo({ top: top + target.x, behavior });
       } else {
-        el.scrollIntoView({ behavior: smooth, block: "start" });
+        el.scrollIntoView({ behavior, block: "start" });
       }
     },
     [desktop]
   );
 
-  // Desktop: vertical scroll drives horizontal translation of the 520px Bento strip
-  useEffect(() => {
-    if (!desktop) return;
-    const stage = stageRef.current;
+  // Keep the same chapter when rotating between the rail and the vertical layout.
+  const previousDesktop = useRef(desktop);
+  useLayoutEffect(() => {
     const rail = railRef.current;
-    if (!stage || !rail) return;
+    if (!rail) return;
+    const stage = stageRef.current;
+    const cols = Array.from(rail.querySelectorAll<HTMLElement>("[data-col]"));
+    const mode = window.matchMedia(STAGE_QUERY);
     let travel = 0;
     let frame = 0;
 
     const paint = () => {
       frame = 0;
-      const top = stage.getBoundingClientRect().top + window.scrollY;
-      const x = clamp(window.scrollY - top, 0, travel);
+      if (mode.matches !== desktop) return;
+      if (!desktop || !stage) {
+        const probe = window.innerHeight * 0.35;
+        let current = cols[0];
+        for (const col of cols) {
+          if (col.getBoundingClientRect().top <= probe) current = col;
+        }
+        setActiveId(current.id);
+        return;
+      }
+
+      const x = clamp(-stage.getBoundingClientRect().top, 0, travel);
       rail.style.transform = `translate3d(${-x}px, 0, 0)`;
-      const p = travel > 0 ? x / travel : 0;
-      document.documentElement.style.setProperty("--rail-progress", p.toFixed(4));
-      const probe = x + window.innerWidth * 0.35;
-      const current = activeColumnAt(columnsOf(), probe, travel > 0 && x >= travel - 2);
-      setActiveId((prev) => (prev === current ? prev : current));
+      if (!travel) return;
+      const nearest = stops.current.reduce((best, stop) =>
+        Math.abs(stop.x - x) < Math.abs(best.x - x) ? stop : best
+      );
+      setActiveId(nearest.id);
     };
 
     const layout = () => {
-      travel = Math.max(0, rail.scrollWidth - window.innerWidth);
-      stage.style.height = `${window.innerHeight + travel}px`;
+      // A rotation can resize the old DOM before React switches layouts.
+      if (mode.matches !== desktop) return;
+      if (desktop && stage) {
+        travel = Math.max(0, rail.scrollWidth - window.innerWidth);
+        stops.current = chapterStops(cols, travel);
+        stage.style.height = `${window.innerHeight + travel}px`;
+      }
       paint();
     };
-
-    let layoutFrame = 0;
-    const scheduleLayout = () => {
-      if (layoutFrame) return;
-      layoutFrame = requestAnimationFrame(() => {
-        layoutFrame = 0;
-        layout();
-      });
-    };
-
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
 
     layout();
-    let frameA = 0;
-    let frameB = 0;
-    frameA = requestAnimationFrame(() => {
-      layout();
-      frameB = requestAnimationFrame(layout);
-    });
-    document.fonts?.ready.then(layout).catch(() => {});
-    const ro =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleLayout) : null;
-    ro?.observe(rail);
+    if (previousDesktop.current !== desktop) {
+      previousDesktop.current = desktop;
+      goTo(activeId, true);
+      paint();
+    }
+    const observer = new ResizeObserver(layout);
+    observer.observe(rail);
     window.addEventListener("resize", layout);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(frameA);
-      cancelAnimationFrame(frameB);
-      cancelAnimationFrame(layoutFrame);
-      ro?.disconnect();
+      observer.disconnect();
       window.removeEventListener("resize", layout);
       window.removeEventListener("scroll", onScroll);
       rail.style.transform = "";
-      stage.style.height = "";
+      if (stage) stage.style.height = "";
     };
-  }, [desktop]);
+  }, [desktop, goTo]);
 
   // Desktop: translate horizontal trackpad swipes (deltaX / Shift+wheel) and Left/Right arrow keys into rail travel
   useEffect(() => {
-    if (!desktop || modal) return;
+    const stage = stageRef.current;
+    if (!desktop || modal || !stage) return;
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return;
@@ -285,41 +299,39 @@ export default function Rail({
       window.scrollTo({ top: nextY, behavior: smooth });
     };
 
+    // Native vertical scrolling and pinch zoom stay with the browser.
+    let start: { x: number; y: number; scroll: number } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const point = event.touches[0];
+      start = event.touches.length === 1
+        ? { x: point.clientX, y: point.clientY, scroll: window.scrollY }
+        : null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!start || !event.cancelable) return;
+      const point = event.touches[0];
+      const dx = start.x - point.clientX;
+      const dy = start.y - point.clientY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        start = null;
+        return;
+      }
+      event.preventDefault();
+      window.scrollTo(0, start.scroll + dx);
+    };
+
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [desktop, modal]);
-
-  const onNativeScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
-    const max = el.scrollWidth - el.clientWidth;
-    document.documentElement.style.setProperty(
-      "--rail-progress",
-      (max > 0 ? el.scrollLeft / max : 0).toFixed(4)
-    );
-    const current = activeColumnAt(
-      columnsOf(el),
-      el.scrollLeft + el.clientWidth * 0.4,
-      max > 0 && el.scrollLeft >= max - 2
-    );
-    setActiveId((prev) => (prev === current ? prev : current));
-  };
-
-  useEffect(() => {
-    if (desktop) return;
-    const el = railRef.current;
-    if (!el) return;
-    const sync = () =>
-      setActiveId(
-        activeColumnAt(columnsOf(el), el.scrollLeft + el.clientWidth * 0.4, false)
-      );
-    sync();
-    const frame = requestAnimationFrame(sync);
-    return () => cancelAnimationFrame(frame);
-  }, [desktop]);
 
   return (
     <RailContext.Provider
@@ -328,7 +340,7 @@ export default function Rail({
       <Navbar />
       {desktop ? (
         <div ref={stageRef} className="stage-wrap relative">
-          <div className="rail-viewport sticky top-0 flex items-center overflow-hidden">
+          <div className="rail-viewport sticky top-0 flex touch-pan-y touch-pinch-zoom items-center overflow-hidden compact:pt-8">
             <div
               ref={railRef}
               className="rail flex h-[520px] items-stretch gap-9 px-[72px]"
@@ -338,7 +350,7 @@ export default function Rail({
           </div>
         </div>
       ) : (
-        <div ref={railRef} className="flex flex-col gap-12 px-5 pt-24">
+        <div ref={railRef} className="mx-auto flex max-w-[860px] flex-col gap-12 px-5 pt-24">
           {children}
         </div>
       )}

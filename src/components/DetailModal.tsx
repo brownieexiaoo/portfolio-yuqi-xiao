@@ -541,6 +541,7 @@ export default function DetailModal() {
           className="w-full max-w-[680px]"
         >
           <Card
+            key={modal.type === "skills" ? "skills" : modal.id}
             bento
             interactive={false}
             className="relative max-h-[84dvh] w-full overflow-y-auto p-6 md:p-8"

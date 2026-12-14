@@ -23,7 +23,7 @@ export default function StageChrome() {
   };
 
   return (
-    <footer className="no-print pointer-events-none flex items-center justify-center px-6 py-10 stage:fixed stage:inset-x-0 stage:bottom-7 stage:z-30 stage:py-0">
+    <footer className="no-print pointer-events-none flex items-center justify-center px-6 py-10 stage:fixed stage:inset-x-0 stage:bottom-7 compact:bottom-2 stage:z-30 stage:py-0">
       <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[15px] font-medium text-ink">
         <span>© 2026 {profile.name}</span>
         <span className="text-ink2">·</span>

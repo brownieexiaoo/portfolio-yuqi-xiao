@@ -24,7 +24,7 @@ export default function FloatingBrandExport() {
 
   return (
     <aside
-      className="no-print fixed bottom-6 right-6 z-40 hidden items-center gap-1.5 rounded-[10px] bg-panel p-1 stage:flex"
+      className="no-print fixed bottom-6 compact:bottom-2 right-6 z-40 hidden items-center gap-1.5 rounded-[10px] bg-panel p-1 stage:flex"
       style={{ boxShadow: "var(--card-shadow)" }}
       aria-label="简历与导出"
     >

@@ -1,9 +1,14 @@
+const stage = "(min-width: 860px) and (min-height: 660px)";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      screens: { stage: "860px" },
+      screens: {
+        stage: { raw: stage },
+        compact: { raw: `${stage} and (max-height: 735px)` },
+      },
       colors: {
         void: "var(--bg-void)",
         panel: "var(--bg-panel)",

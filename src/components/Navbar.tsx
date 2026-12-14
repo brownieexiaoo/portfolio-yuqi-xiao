@@ -52,7 +52,7 @@ export default function Navbar() {
 
   return (
     <header
-      className="no-print pointer-events-none fixed inset-x-0 top-4 z-40 flex items-center justify-center px-5 stage:top-7 stage:px-6"
+      className="no-print pointer-events-none fixed inset-x-0 top-4 z-40 flex items-center justify-center px-5 stage:top-7 compact:top-2 stage:px-6"
       aria-label="舞台顶部控制"
     >
       <div className="pointer-events-auto flex w-full items-center justify-between gap-2.5 stage:w-auto stage:justify-center">
@@ -132,6 +132,7 @@ export default function Navbar() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? "location" : undefined}
                 onClick={() => goTo(item.id)}
                 className={`h-7 rounded-[6px] px-2.5 text-[12px] font-medium transition-all duration-200 ${
                   isActive
