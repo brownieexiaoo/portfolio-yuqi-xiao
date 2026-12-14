@@ -436,7 +436,7 @@ export default function ProjectCard({
                   </span>
                 )}
               </div>
-              <h3 className="mt-1 truncate text-[17px] font-medium leading-6 text-ink">
+              <h3 className="mt-1 text-balance text-[17px] font-medium leading-6 text-ink stage:truncate">
                 {project.name}
               </h3>
               <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-ink2">
@@ -608,7 +608,7 @@ export default function ProjectCard({
 
         <div>
           <p className="text-[12px] leading-4 text-ink2">{project.role}</p>
-          <h3 className="mt-1 text-[18px] font-medium leading-6 text-ink">{project.name}</h3>
+          <h3 className="mt-1 text-balance text-[18px] font-medium leading-6 text-ink">{project.name}</h3>
           <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-ink2">{project.summary}</p>
         </div>
 

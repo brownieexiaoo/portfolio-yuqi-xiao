@@ -66,13 +66,13 @@ export const profile = {
   hero: {
     eyebrow: "求职方向 · AI 产品经理",
     title: "肖予琪\nAI 产品经理",
-    subtitle: "爱丁堡认知科学（AI）硕士。做过 Dify 私有化选型、公司级 AI 中台、RAG 英语命题系统，也用 Vibe Coding 把个人脚本封装成业务自助工具。",
+    subtitle: "爱丁堡大学认知科学（AI 方向）硕士，两年 AI 产品经验，涵盖企业级 AI 中台与教育应用。擅长将多 Agent 协作融入产品设计与开发，拥有独立开源项目实践。",
     primaryCta: { label: "看我做过的事", href: "#projects" },
     secondaryCta: { label: "下载简历", href: "/files/xiao-yuqi-resume.pdf" },
   },
   stats: [
     { value: "500+", label: "学校落地", note: "妙博士 AI 助学机" },
-    { value: ">70%", label: "选材效率", note: "RAG 英语命题系统" },
+    { value: ">70%", label: "英语选材耗时降幅", note: "RAG 英语命题系统" },
     { value: "−60%", label: "培训周期", note: "小风知识库 Agent" },
   ],
   about: [
@@ -108,7 +108,7 @@ export const profile = {
       num: "01",
       category: "opensource",
       badge: "MIT 开源",
-      name: "omni-mem：跨 Agent 轻量记忆框架",
+      name: "omni-mem · 跨 Agent 轻量记忆框架",
       period: "2026.12 – 至今",
       role: "独立设计 · 多 Agent 协同",
       summary:
@@ -169,7 +169,7 @@ export const profile = {
       num: "02",
       category: "opensource",
       badge: "MIT 开源",
-      name: "饰品积木式出图 Skill（开源）",
+      name: "饰品积木式出图 Skill",
       period: "2026.11 – 至今",
       role: "独立设计 · 工作流封装",
       summary:
@@ -313,7 +313,7 @@ export const profile = {
         },
         { q: "为什么不用生成", a: "找语料是检索问题。RAG 保证来源可溯、语料真实，生成不受控。" },
       ],
-      results: ["500+ 学校完成落地安装", "选材找题时间节省 70%+"],
+      results: ["500+ 学校完成落地安装", "选材与找题耗时缩短超 70%"],
       cover: "edu",
       tags: ["RAG 检索", "C 端软硬件", "B 端教研", "自然语言检索"],
     },
@@ -321,7 +321,7 @@ export const profile = {
       id: "p3",
       num: "05",
       category: "enterprise",
-      name: "小风智能助手（内部知识库 Agent）",
+      name: "小风智能助手 · 知识库 Agent",
       period: "2025.01 – 2025.03",
       role: "产品负责人",
       summary:
@@ -343,7 +343,7 @@ export const profile = {
       evidenceHeading: "项目实证",
       frameworkNote: null,
       layers: [
-        { layer: "业务结果层", watch: "回报率、留存、用户反馈", evidence: "妙博士 500+ 学校反馈；选材时间 −70%" },
+        { layer: "业务结果层", watch: "回报率、留存、用户反馈", evidence: "妙博士 500+ 学校反馈；选材耗时缩短超 70%" },
         { layer: "用户体验层", watch: "等待、点踩、投诉", evidence: "学情平台：异步生成 · 进度可看 · 失败可重试" },
         { layer: "模型架构层", watch: "准确率、召回命中率", evidence: "小风助手答案准确率；命题系统召回命中率" },
       ],

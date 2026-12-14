@@ -51,7 +51,7 @@ function ProjectPanel({
         <span className="text-[12px] text-ink3">{project.period}</span>
       </div>
 
-      <h2 className="mt-2 text-[20px] font-medium leading-7 text-ink">{project.name}</h2>
+      <h2 className="mt-2 text-balance text-[20px] font-medium leading-7 text-ink">{project.name}</h2>
 
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12px] text-ink3">{project.role}</p>

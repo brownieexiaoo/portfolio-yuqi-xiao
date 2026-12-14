@@ -71,7 +71,7 @@ const SLIDES: Slide[] = [
     cover: generatedAssets.projects.p2,
     badge: "概念示意图 · 非产品截图",
     nodes: ["Query 改写（方法框架）", "向量 + BM25 混合检索（方法框架）", "Rerank 重排（方法框架）", "按篇分块 → 模型生成"],
-    note: "结果：选材找题时间节省 >70%，来源可溯；这是检索问题，不是生成问题。",
+    note: "结果：选材与找题耗时缩短超 70%，来源可溯；这是检索问题，不是生成问题。",
   },
   {
     projectId: "p3",

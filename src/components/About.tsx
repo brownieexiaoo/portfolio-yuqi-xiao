@@ -39,7 +39,7 @@ export default function About() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[13px] font-medium leading-4 text-ink2 transition-colors group-hover:text-ink">
-                  英语选材效率提升
+                  英语选材耗时降幅
                 </p>
                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
               </div>
