@@ -131,13 +131,13 @@ export const profile = {
         "已在日常使用的 4 个主力 Agent（Antigravity / Codex / Pi / omp）中稳定运转，跨工具切换不再反复交代上下文",
         "通过按需分级读取、有增量轻提示与周体检逐条确认，持续沉淀并收口规则，避免上下文膨胀",
         "底层纯标准 Markdown 天然支持 Git 版本管理，推送至云端私有仓库即可零额外成本多设备同步",
-        "配套免登录单页只读体验看板（内置 30 天脱敏示例库）与 58s 产品演示短片",
+        "配套免登录单页只读体验看板（内置 30 天脱敏示例库）与 51 秒产品演示短片",
       ],
       cover: null,
       imageCover: {
-        src: "/media/omni-mem-poster.webp",
+        src: "/media/omni-mem-poster.webp?v=20261218",
         alt: "omni-mem 跨 Agent 轻量个人记忆框架演示封面",
-        badge: "MIT 开源 · 含 0:58 演示短片",
+        badge: "MIT 开源 · 含 0:51 演示短片",
       },
       architectureImage: {
         src: "/generated/project-omni-mem-arch.webp",
@@ -146,11 +146,11 @@ export const profile = {
           "整体架构：多 Agent 共用统一入口与 Skill，按需分级加载，配合只读本地 MCP 与 Git 私有仓库同步。",
       },
       video: {
-        src: "/media/omni-mem-demo.mp4",
-        poster: "/media/omni-mem-poster.webp",
-        duration: "0:58",
+        src: "/media/omni-mem-demo.mp4?v=20261218",
+        poster: "/media/omni-mem-poster.webp?v=20261218",
+        duration: "0:51",
         label: "产品概览短片",
-        note: "58 秒产品概览短片：展示纯 Markdown 跨 Agent 共用、按需加载、周体检机制与单页只读看板。",
+        note: "多个 Agent 如何按需读取同一份本地记忆？短片演示了从确认新规则到在看板上追踪记忆流向的过程。",
       },
       links: [
         {

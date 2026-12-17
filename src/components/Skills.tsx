@@ -26,7 +26,7 @@ const SLIDES: Slide[] = [
     },
     rawImage: true,
     containImage: true,
-    badge: "MIT 开源 · 含 0:58 演示短片",
+    badge: "MIT 开源 · 含 0:51 演示短片",
     nodes: [
       "多 Agent 统一入口",
       "按需分级加载",
