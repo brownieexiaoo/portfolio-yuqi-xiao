@@ -90,7 +90,9 @@ function ProjectPanel({
             </div>
             <p className="mt-2 flex items-center justify-between gap-3 text-[11px] leading-4 text-ink3">
               <span>{project.video.note}</span>
-              <span className="shrink-0 tabular-nums">{project.video.duration}</span>
+              {project.video.duration && (
+                <span className="shrink-0 tabular-nums">{project.video.duration}</span>
+              )}
             </p>
           </div>
         ) : project.imageCover ? (

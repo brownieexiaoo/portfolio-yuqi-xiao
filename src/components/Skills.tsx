@@ -26,7 +26,7 @@ const SLIDES: Slide[] = [
     },
     rawImage: true,
     containImage: true,
-    badge: "MIT 开源 · 含 0:51 演示短片",
+    badge: "MIT 开源 · 含演示短片",
     nodes: [
       "多 Agent 统一入口",
       "按需分级加载",
@@ -43,7 +43,7 @@ const SLIDES: Slide[] = [
       alt: "饰品积木式出图 Skill：产品保真底座与 P/O/L 风格积木解耦",
     },
     rawImage: true,
-    badge: "MIT 开源 · 含 0:47 演示短片",
+    badge: "MIT 开源 · 含演示短片",
     nodes: [
       "3:4 白底提取（Python / Vision）",
       "产品保真底座 × P/O/L 积木",
