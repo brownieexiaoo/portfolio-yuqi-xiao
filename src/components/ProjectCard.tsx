@@ -173,7 +173,7 @@ function VideoStatusPill({
 }: {
   isPlaying: boolean;
   idleLabel: string;
-  duration: string;
+  duration?: string;
   className?: string;
 }) {
   return (
@@ -186,7 +186,7 @@ function VideoStatusPill({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
-          <span className="tabular-nums">预览中 · {duration}</span>
+          <span className="tabular-nums">{duration ? `预览中 · ${duration}` : "预览中"}</span>
         </>
       ) : (
         <>
@@ -341,7 +341,9 @@ export default function ProjectCard({
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
                 {project.video
-                  ? `点击观看 ${project.video.duration} 演示与详情 →`
+                  ? project.video.duration
+                    ? `点击观看 ${project.video.duration} 演示与详情 →`
+                    : "点击观看演示与详情 →"
                   : "点击查看项目详情 →"}
               </p>
               {hasLiveDemo && (
@@ -379,7 +381,7 @@ export default function ProjectCard({
                     </span>
                     <VideoStatusPill
                       isPlaying={isPlaying}
-                      idleLabel={`${project.video!.duration} 演示`}
+                      idleLabel={project.video!.duration ? `${project.video!.duration} 演示` : "观看演示"}
                       duration={project.video!.duration}
                       className="absolute bottom-2 right-2"
                     />
@@ -446,7 +448,9 @@ export default function ProjectCard({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
                 {project.video
-                  ? `点击观看 ${project.video.duration} 演示与架构 →`
+                  ? project.video.duration
+                    ? `点击观看 ${project.video.duration} 演示与架构 →`
+                    : "点击观看演示与架构 →"
                   : "点击查看项目详情 →"}
               </p>
               {hasLiveDemo && (
@@ -484,7 +488,7 @@ export default function ProjectCard({
                     </span>
                     <VideoStatusPill
                       isPlaying={isPlaying}
-                      idleLabel={`${project.video!.duration} 演示`}
+                      idleLabel={project.video!.duration ? `${project.video!.duration} 演示` : "观看演示"}
                       duration={project.video!.duration}
                       className="absolute bottom-2 right-2"
                     />
@@ -556,8 +560,12 @@ export default function ProjectCard({
                     isPlaying={isPlaying}
                     idleLabel={
                       isBlueprintCover
-                        ? `11 条工作流 · ${project.video!.duration}`
-                        : `${project.video!.duration} 演示`
+                        ? project.video!.duration
+                          ? `11 条工作流 · ${project.video!.duration}`
+                          : "11 条工作流"
+                        : project.video!.duration
+                          ? `${project.video!.duration} 演示`
+                          : "观看演示"
                     }
                     duration={project.video!.duration}
                     className="absolute bottom-2.5 right-2.5"

@@ -6,7 +6,7 @@ export interface ProjectDecision {
 export interface ProjectVideo {
   src: string;
   poster: string;
-  duration: string;
+  duration?: string;
   label: string;
   note: string;
 }
@@ -128,16 +128,16 @@ export const profile = {
         },
       ],
       results: [
-        "已在日常使用的 4 个主力 Agent（Antigravity / Codex / Pi / omp）中稳定运转，跨工具切换不再反复交代上下文",
+        "已在日常使用的 5 个主力 Agent（Antigravity / Codex / Pi / omp / OpenCode）中稳定运转，跨工具切换不再反复交代上下文",
         "通过按需分级读取、有增量轻提示与周体检逐条确认，持续沉淀并收口规则，避免上下文膨胀",
         "底层纯标准 Markdown 天然支持 Git 版本管理，推送至云端私有仓库即可零额外成本多设备同步",
-        "配套免登录单页只读体验看板（内置 30 天脱敏示例库）与 51 秒产品演示短片",
+        "配套免登录单页只读体验看板（内置 30 天脱敏示例库）与产品演示短片",
       ],
       cover: null,
       imageCover: {
         src: "/media/omni-mem-poster.webp?v=20261218",
         alt: "omni-mem 跨 Agent 轻量个人记忆框架演示封面",
-        badge: "MIT 开源 · 含 0:51 演示短片",
+        badge: "MIT 开源 · 含演示短片",
       },
       architectureImage: {
         src: "/generated/project-omni-mem-arch.webp",
@@ -148,7 +148,6 @@ export const profile = {
       video: {
         src: "/media/omni-mem-demo.mp4?v=20261218",
         poster: "/media/omni-mem-poster.webp?v=20261218",
-        duration: "0:51",
         label: "产品概览短片",
         note: "多个 Agent 如何按需读取同一份本地记忆？短片演示了从确认新规则到在看板上追踪记忆流向的过程。",
       },
@@ -187,20 +186,19 @@ export const profile = {
       results: [
         "MIT 开源跨 Agent 技能包 · Python 单测与 GitHub Actions CI 自动校验",
         "沉淀 3 份通用 SOP 与空库建库模板 · 只读安装包与业务工作区隔离",
-        "基于 Remotion 制作 47s 产品演示短片并落地个人主页",
+        "基于 Remotion 制作产品演示短片并落地个人主页",
       ],
       cover: null,
       imageCover: {
         src: "/media/jewelry-skill-poster.webp",
         alt: "饰品积木式出图 Skill 演示封面：产品保真底座与 P/O/L 风格积木组合",
-        badge: "MIT 开源 · 含 0:47 演示短片",
+        badge: "MIT 开源 · 含演示短片",
       },
       video: {
         src: "/media/jewelry-skill-demo.mp4",
         poster: "/media/jewelry-skill-poster.webp",
-        duration: "0:47",
         label: "产品演示短片",
-        note: "47 秒产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
+        note: "产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
       },
       links: [
         {
@@ -248,7 +246,6 @@ export const profile = {
       video: {
         src: "/media/dify-workflows-demo.mp4",
         poster: "/media/dify-workflows-poster.webp",
-        duration: "0:54",
         label: "11 条工作流演示",
         note: "已脱敏 · 11 条教育垂直 Dify 工作流演示短片",
       },
