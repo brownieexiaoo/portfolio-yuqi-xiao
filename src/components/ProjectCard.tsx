@@ -204,7 +204,8 @@ export default function ProjectCard({
     const previewSrc = project.imageCover?.src ?? project.video?.poster ?? cover?.src;
     const previewAlt = project.imageCover?.alt ?? project.name;
     const hasPreview = Boolean(previewSrc || project.video);
-    const hasLiveDemo = Boolean(project.links && project.links.length > 1);
+    const hasLiveDemo = project.links?.some((link) => link.type === "demo");
+    const demoLabel = project.architectureImage ? "演示与架构" : "演示";
 
     return (
       <div
@@ -242,8 +243,8 @@ export default function ProjectCard({
               <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
                 {project.video
                   ? project.video.duration
-                    ? `点击观看 ${project.video.duration} 演示与架构 →`
-                    : "点击观看演示与架构 →"
+                    ? `点击观看 ${project.video.duration} ${demoLabel} →`
+                    : `点击观看${demoLabel} →`
                   : "点击查看项目详情 →"}
               </p>
               {hasLiveDemo && (
@@ -310,6 +311,9 @@ export default function ProjectCard({
     );
   }
 
+  const hasPreview = Boolean(project.imageCover || project.video || cover);
+  const domain = project.domain ?? project.tags?.[0];
+  const previewLabel = `${domain ?? project.role} · ${project.period}`;
   const tallPreviewSrc = project.imageCover?.src ?? project.video?.poster;
   const tallPreviewAlt = project.imageCover?.alt ?? project.name;
   const isBlueprintCover = project.id === "p1";
@@ -325,7 +329,7 @@ export default function ProjectCard({
         onClick={open}
         className="group flex w-full flex-col justify-between gap-4 p-5 stage:h-full stage:p-[clamp(0.875rem,2.2dvh,1.25rem)] print:!h-auto"
       >
-        {(project.imageCover || project.video || cover) && <div
+        {hasPreview && <div
           className={`relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-2xl bg-subtle stage:aspect-auto stage:min-h-0 stage:flex-1 print:!aspect-[3/2] print:!flex-none ${
             project.imageCover || project.video ? "ring-1 ring-inset ring-line" : ""
           }`}
@@ -348,7 +352,7 @@ export default function ProjectCard({
                     }`}
                   />
                   <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-3.5rem)] rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium leading-4 text-white/90 ring-1 ring-white/15 backdrop-blur-md">
-                    {project.domain ?? project.tags?.[0] ?? project.role} · {project.period}
+                    {previewLabel}
                   </span>
                   <VideoStatusPill
                     isPlaying={isPlaying}
@@ -396,7 +400,7 @@ export default function ProjectCard({
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10"
               />
               <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-3.5rem)] rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium leading-4 text-white/85 backdrop-blur-sm">
-                {project.domain ?? project.tags?.[0] ?? project.role} · {project.period}
+                {previewLabel}
               </span>
               <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-20px)] truncate rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] leading-4 text-white/70 backdrop-blur-sm">
                 {project.imageCover ? project.imageCover.badge : "概念示意图 · 非产品截图"}
@@ -409,7 +413,10 @@ export default function ProjectCard({
         </div>}
 
         <div>
-          <p className="text-[12px] leading-4 text-ink2">{project.role}</p>
+          <p className="text-[12px] leading-4 text-ink2">
+            {project.role}
+            {!hasPreview && <> · {domain && domain !== project.role && `${domain} · `}{project.period}</>}
+          </p>
           <h3 className="mt-1 text-balance text-[18px] font-medium leading-6 text-ink">{project.name}</h3>
           <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-ink2">{project.summary}</p>
         </div>

@@ -52,10 +52,12 @@ export const items: Project[] = [
     },
     links: [
       {
+        type: "repository",
         label: "GitHub 开源仓库",
         href: "https://github.com/brownieexiaoo/omni-mem",
       },
       {
+        type: "demo",
         label: "在线只读体验看板",
         href: "https://brownieexiaoo.github.io/omni-mem/dashboard/demo.html",
       },
@@ -101,6 +103,7 @@ export const items: Project[] = [
     },
     links: [
       {
+        type: "repository",
         label: "GitHub 开源仓库",
         href: "https://github.com/brownieexiaoo/jewelry-image-workflow",
       },

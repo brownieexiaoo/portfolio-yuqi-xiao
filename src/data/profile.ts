@@ -12,6 +12,7 @@ export interface ProjectVideo {
 }
 
 export interface ProjectLink {
+  type?: "repository" | "docs" | "demo";
   label: string;
   href: string;
 }
