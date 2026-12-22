@@ -23,7 +23,7 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · Framer Motion · lucide-re
 
 ## 结构
 
-`content.ts` 的 `sections` 同时控制顶栏与轨道顺序。列宽由 `Rail.tsx` 的语义档位和项目网格所需最小宽度共同决定；高度填满上下控件之间的空间。
+`content.ts` 的 `sections` 同时控制顶栏与轨道顺序。列宽由 `Rail.tsx` 的语义档位和项目网格所需最小宽度共同决定；桌面卡带按宽度在 516–628px 间缩放，并为上下控件留出空间。
 
 | 模块 | 宽度档位 | 组件 |
 |---|---|---|

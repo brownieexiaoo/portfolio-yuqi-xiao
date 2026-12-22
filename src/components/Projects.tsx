@@ -28,7 +28,7 @@ function trackWeights(category: Project["category"], items: Project[]): number[]
 
 export function projectMinWidth(category: Project["category"], items: Project[]): string {
   const isOpenSource = category === "opensource";
-  const baseWidth = isOpenSource ? "clamp(600px, 50vw, 820px)" : "clamp(1010px, 85vw, 1400px)";
+  const baseWidth = isOpenSource ? "clamp(600px, 46vw, 760px)" : "clamp(1010px, 80vw, 1270px)";
   const baseTracks = isOpenSource ? 1 : 3;
   const weights = trackWeights(category, items);
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
@@ -95,7 +95,7 @@ export default function Projects({ category, items }: { category: Project["categ
         ? weights.map((_, column) => {
             const [first, second] = items.slice(column * 2, column * 2 + 2);
             return (
-              <div key={first.id} className="flex min-w-0 flex-col gap-4">
+              <div key={first.id} className="flex min-w-0 flex-col gap-4 stage:gap-3">
                 <div className="stage:min-h-0 stage:flex-1">
                   <ProjectCard project={first} variant={second ? "wide" : "feature"} />
                 </div>

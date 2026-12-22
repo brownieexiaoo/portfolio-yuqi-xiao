@@ -9,7 +9,7 @@ export default function Hero() {
 
   return (
     <Card
-      className="relative flex min-h-[500px] w-full flex-col justify-between overflow-hidden p-6 stage:flex-1 stage:gap-4 stage:p-[clamp(1.5rem,4vh,2.5rem)]"
+      className="relative flex min-h-[500px] w-full flex-col justify-between overflow-hidden p-6 stage:flex-1 stage:gap-2 stage:p-[clamp(1.5rem,2.15vw,2rem)] compact:p-6"
       interactive={false}
     >
       <div className="relative z-10 flex items-center gap-3.5">
@@ -29,8 +29,8 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="relative z-10 my-auto flex flex-col gap-2.5 py-1 stage:gap-[clamp(0.75rem,1.8vh,1.5rem)]">
-        <p className="cjk-strict max-w-[520px] text-balance text-[19px] font-medium leading-[28px] tracking-[-0.02em] text-ink stage:max-w-[24em] stage:text-[clamp(1.375rem,2.1vw,1.875rem)] stage:leading-[1.44]">
+      <div className="relative z-10 my-auto flex flex-col gap-2.5 py-1 stage:gap-5 compact:gap-3">
+        <p className="cjk-strict max-w-[520px] text-balance text-[19px] font-medium leading-[28px] tracking-[-0.02em] text-ink stage:max-w-[21em] stage:text-[clamp(1.4rem,1.86vw,1.75rem)] stage:leading-[1.46] compact:text-[23px]">
           {profile.hero.subtitle}
         </p>
 
@@ -67,7 +67,7 @@ export default function Hero() {
         <p className="text-[15px] font-medium leading-6 text-ink2">{profile.timezone}</p>
       </div>
 
-      <div className="print:hidden pointer-events-auto absolute -bottom-[230px] -right-[140px] h-[320px] w-[320px] opacity-50 stage:bottom-[-22%] stage:right-[-12%] stage:aspect-square stage:h-auto stage:w-[clamp(400px,50vh,540px)] stage:opacity-95">
+      <div className="print:hidden pointer-events-auto absolute -bottom-[230px] -right-[140px] h-[320px] w-[320px] opacity-50 stage:bottom-[-24%] stage:right-[-13%] stage:aspect-square stage:h-auto stage:w-[min(62%,54dvh)] stage:opacity-95">
         <DottedGlobe />
       </div>
     </Card>

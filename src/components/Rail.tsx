@@ -54,10 +54,10 @@ function useIsDesktop() {
 }
 
 const SPAN = {
-  narrow: "stage:flex-[0_0_clamp(360px,30vw,480px)]",
-  standard: "stage:flex-[0_0_clamp(428px,36vw,680px)]",
-  wide: "stage:flex-[0_0_clamp(656px,56vw,920px)]",
-  full: "stage:flex-[0_0_clamp(1010px,85vw,1400px)]",
+  narrow: "stage:flex-[0_0_clamp(360px,27vw,420px)]",
+  standard: "stage:flex-[0_0_clamp(428px,34vw,540px)]",
+  wide: "stage:flex-[0_0_clamp(656px,52vw,840px)]",
+  full: "stage:flex-[0_0_var(--track-min,100%)]",
 } as const;
 
 export function Column({
@@ -350,10 +350,10 @@ export default function Rail({
       <Navbar />
       {desktop ? (
         <div ref={stageRef} className="stage-wrap relative">
-          <div className="rail-viewport sticky top-0 flex touch-pan-y touch-pinch-zoom items-stretch overflow-hidden">
+          <div className="rail-viewport sticky top-0 flex touch-pan-y touch-pinch-zoom items-center overflow-hidden pt-8 print:pt-0">
             <div
               ref={railRef}
-              className="rail flex h-full shrink-0 items-stretch gap-9 px-[72px] pb-20 pt-28 compact:pb-14 compact:pt-[88px]"
+              className="rail flex h-[clamp(516px,calc(400px+13.25vw),628px)] max-h-[calc(100dvh-192px)] shrink-0 items-stretch gap-9 px-[72px] compact:max-h-[calc(100dvh-144px)] print:max-h-none"
             >
               {children}
             </div>

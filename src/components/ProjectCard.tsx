@@ -112,7 +112,7 @@ function HoverVideoMedia({
 
   return (
     <>
-      <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]">
+      <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04] stage:group-hover:scale-100">
         {posterSrc && (
           <img
             src={posterSrc}
@@ -206,6 +206,8 @@ export default function ProjectCard({
     const hasPreview = Boolean(previewSrc || project.video);
     const hasLiveDemo = project.links?.some((link) => link.type === "demo");
     const demoLabel = project.architectureImage ? "演示与架构" : "演示";
+    const split = hasPreview && !feature;
+    const featureWidth = "stage:w-[min(100%,calc(55cqh*16/9))] stage:self-center";
 
     return (
       <div
@@ -215,11 +217,13 @@ export default function ProjectCard({
       >
         <Card
           onClick={open}
-          className={`group flex w-full flex-col gap-4 p-5 stage:h-full stage:gap-5 compact:gap-3 stage:p-[clamp(0.875rem,2.2dvh,1.25rem)] print:!flex print:!h-auto ${
-            hasPreview && !feature ? "stage:grid stage:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] stage:grid-rows-1" : ""
+          className={`group flex w-full flex-col gap-4 p-5 stage:h-full stage:justify-center stage:p-4 stage:[container-type:size] compact:gap-3 compact:p-3 print:!flex print:!h-auto ${
+            split ? "stage:flex-row stage:items-center" : ""
           }`}
         >
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 compact:gap-1">
+          <div className={`flex min-w-0 flex-1 flex-col justify-between gap-2.5 stage:justify-start stage:gap-2 compact:gap-1 ${
+            split ? "" : "stage:flex-none"
+          } ${feature && hasPreview ? featureWidth : ""}`}>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[11px] leading-4 text-ink3">
@@ -235,11 +239,11 @@ export default function ProjectCard({
               <h3 className="mt-1 text-balance text-[17px] font-medium leading-6 text-ink">
                 {project.name}
               </h3>
-              <p className={`mt-1 line-clamp-2 text-[12px] leading-5 text-ink2 compact:leading-4 ${feature ? "stage:line-clamp-4 stage:text-sm" : "stage:[@media(min-height:820px)]:line-clamp-4"}`}>
+              <p className={`mt-1 line-clamp-2 text-[12px] leading-5 text-ink2 stage:line-clamp-3 compact:leading-4 ${feature ? "stage:[@media(min-height:820px)]:line-clamp-4 stage:text-sm" : ""}`}>
                 {project.summary}
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 stage:justify-start compact:gap-y-1">
               <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
                 {project.video
                   ? project.video.duration
@@ -256,7 +260,9 @@ export default function ProjectCard({
             </div>
           </div>
 
-          {hasPreview && <div className={`relative aspect-video min-w-0 shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line stage:aspect-auto ${feature ? "stage:order-first stage:min-h-0 stage:flex-[2]" : ""}`}>
+          {hasPreview && <div className={`relative aspect-video min-w-0 shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line ${
+            feature ? `stage:order-first ${featureWidth}` : "stage:w-[min(49%,calc(100cqh*16/9))]"
+          }`}>
             {project.video ? (
               <HoverVideoMedia
                 posterSrc={previewSrc}
@@ -296,7 +302,7 @@ export default function ProjectCard({
                     src={previewSrc}
                     alt={previewAlt}
                     loading="eager"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain stage:group-hover:scale-100"
                   />
                 )}
                 <div
@@ -323,16 +329,16 @@ export default function ProjectCard({
     <div
       onMouseEnter={project.video ? () => setHovering(true) : undefined}
       onMouseLeave={project.video ? () => setHovering(false) : undefined}
-      className="min-w-0 stage:min-h-0 print:!h-auto"
+      className="min-w-0 stage:min-h-0 stage:[container-type:size] print:!h-auto"
     >
       <Card
         onClick={open}
-        className="group flex w-full flex-col justify-between gap-4 p-5 stage:h-full stage:p-[clamp(0.875rem,2.2dvh,1.25rem)] print:!h-auto"
+        className={`group flex w-full flex-col justify-between gap-4 p-5 stage:h-full stage:gap-3 stage:py-[clamp(20px,calc(15cqh-58px),36px)] compact:gap-2.5 compact:p-4 print:!h-auto ${
+          hasPreview && (firstDecision || project.results?.length) ? "" : "stage:justify-center"
+        }`}
       >
         {hasPreview && <div
-          className={`relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-2xl bg-subtle stage:aspect-auto stage:min-h-0 stage:flex-1 print:!aspect-[3/2] print:!flex-none ${
-            project.imageCover || project.video ? "ring-1 ring-inset ring-line" : ""
-          }`}
+          className={`relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-2xl bg-subtle print:!aspect-[3/2] print:!flex-none stage:aspect-video ${project.imageCover || project.video ? "ring-1 ring-inset ring-line" : ""}`}
         >
           {project.video ? (
             <HoverVideoMedia
@@ -381,7 +387,7 @@ export default function ProjectCard({
                   src={project.imageCover.src}
                   alt={project.imageCover.alt}
                   loading="eager"
-                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain ${
+                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain stage:group-hover:scale-100 ${
                     isBlueprintCover
                       ? "[html[data-theme='dark']_&]:brightness-[0.9] [html[data-theme='dark']_&]:contrast-[1.04]"
                       : ""
@@ -392,7 +398,7 @@ export default function ProjectCard({
                   src={cover.src}
                   alt={cover.alt}
                   loading="eager"
-                  className="plate absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain"
+                  className="plate absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               ) : null}
               <div
@@ -418,21 +424,21 @@ export default function ProjectCard({
             {!hasPreview && <> · {domain && domain !== project.role && `${domain} · `}{project.period}</>}
           </p>
           <h3 className="mt-1 text-balance text-[18px] font-medium leading-6 text-ink">{project.name}</h3>
-          <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-ink2">{project.summary}</p>
+          <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-ink2 stage:text-sm stage:[@container(min-height:570px)]:line-clamp-4 compact:mt-1 compact:text-[13px] compact:leading-[18px]">{project.summary}</p>
         </div>
 
         {(firstDecision || !!project.results?.length) && (
-          <div className="rounded-xl bg-subtle p-3 ring-1 ring-inset ring-line">
+          <div className="rounded-xl bg-subtle p-3 ring-1 ring-inset ring-line compact:p-2.5">
             {firstDecision && (
               <>
                 <p className="line-clamp-1 text-[11px] leading-4 text-ink3">Q · {firstDecision.q}</p>
-                <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-ink2">A · {firstDecision.a}</p>
+                <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-ink2 stage:text-[13px] stage:[@container(min-height:570px)]:line-clamp-3">A · {firstDecision.a}</p>
               </>
             )}
             {!!project.results?.length && (
-              <ul className={`flex flex-wrap gap-x-3 gap-y-0.5 ${firstDecision ? "mt-2 border-t border-line pt-2" : ""}`}>
+              <ul className={`flex flex-wrap gap-x-3 gap-y-0.5 stage:flex-col ${firstDecision ? "mt-2 border-t border-line pt-2 compact:mt-1.5 compact:pt-1.5" : ""}`}>
                 {project.results.slice(0, 2).map((r) => (
-                  <li key={r} className="flex items-start gap-1.5 text-[11px] leading-4 text-ink3">
+                  <li key={r} className="flex items-start gap-1.5 text-[11px] leading-4 text-ink3 stage:text-[12px]">
                     <span aria-hidden className="mt-[6px] h-[3px] w-[3px] shrink-0 rounded-full bg-accent" />
                     {r}
                   </li>

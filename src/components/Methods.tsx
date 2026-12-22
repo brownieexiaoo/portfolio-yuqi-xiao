@@ -14,7 +14,7 @@ export default function Methods() {
           as="button"
           bento
           onClick={() => openModal({ type: "method", id: m.id })}
-          className="group flex w-full flex-col items-stretch justify-between gap-4 p-5 text-left stage:flex-1 stage:gap-2 stage:p-[clamp(1rem,2.5vh,1.5rem)]"
+          className="group flex w-full flex-col items-stretch justify-between gap-4 p-5 text-left stage:flex-1 stage:justify-center stage:gap-4 stage:p-5 compact:gap-2 compact:p-4"
         >
           <span className="flex w-full items-center justify-between gap-3">
             <span className="flex items-center gap-2">

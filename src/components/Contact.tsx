@@ -24,7 +24,7 @@ export default function Contact() {
     <div id="contact" className="flex w-full min-w-0 flex-col gap-4 stage:w-auto stage:flex-[1_1_44%]">
         {/* 上卡：完整卡通形象名片卡（左侧状态与身份，右侧无框全身立绘，微点阵呼应首屏地球） */}
         <Card
-          className="group relative flex min-h-[188px] flex-col justify-between overflow-hidden p-5 stage:flex-[2_1_0%]"
+          className="group relative flex min-h-[188px] flex-col justify-between overflow-hidden p-5 stage:flex-[2_1_0%] stage:p-[clamp(1.25rem,1.7vw,1.625rem)] compact:p-5"
           interactive={false}
         >
           <div
@@ -41,7 +41,7 @@ export default function Contact() {
             }}
           />
 
-          <div className="relative z-10 flex w-[138px] flex-1 flex-col justify-between stage:w-1/2">
+          <div className="relative z-10 flex w-[138px] flex-1 flex-col justify-between stage:w-1/2 stage:justify-center stage:gap-4">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
               <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
               {profile.status}
@@ -65,7 +65,7 @@ export default function Contact() {
 
         {/* 下卡：合并的邮箱区 + GitHub 入口 + 简历下载主按钮 */}
         <Card
-          className="flex flex-1 flex-col justify-between gap-4 p-5 stage:flex-[3_1_0%]"
+          className="flex flex-1 flex-col justify-between gap-4 p-5 stage:flex-[3_1_0%] stage:justify-center stage:p-[clamp(1.25rem,1.7vw,1.625rem)] compact:p-5"
           interactive={false}
         >
           <div>
@@ -152,7 +152,7 @@ export default function Contact() {
           <a
             href={profile.hero.secondaryCta.href}
             download={profile.resumeName}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-ink text-[14px] font-medium text-void transition-opacity hover:opacity-90"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-ink text-[14px] font-medium text-void transition-opacity hover:opacity-90 stage:shrink-0"
           >
             <Download size={14} />
             下载简历 PDF
