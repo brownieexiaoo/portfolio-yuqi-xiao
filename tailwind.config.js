@@ -1,4 +1,4 @@
-const stage = "(min-width: 860px) and (min-height: 660px)";
+const stage = "screen and (min-width: 860px) and (min-height: 660px)";
 
 /** @type {import('tailwindcss').Config} */
 export default {

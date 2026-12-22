@@ -21,10 +21,10 @@ export default function Contact() {
   };
 
   return (
-    <div id="contact" className="flex w-full flex-col gap-4 stage:h-[520px] print:h-auto">
+    <div id="contact" className="flex w-full min-w-0 flex-col gap-4 stage:w-auto stage:flex-[1_1_44%]">
         {/* 上卡：完整卡通形象名片卡（左侧状态与身份，右侧无框全身立绘，微点阵呼应首屏地球） */}
         <Card
-          className="group relative flex min-h-[188px] flex-col justify-between overflow-hidden p-5 stage:h-[196px] print:h-auto"
+          className="group relative flex min-h-[188px] flex-col justify-between overflow-hidden p-5 stage:flex-[2_1_0%]"
           interactive={false}
         >
           <div
@@ -41,35 +41,35 @@ export default function Contact() {
             }}
           />
 
-          <div className="relative z-10 flex w-[138px] flex-1 flex-col justify-between">
+          <div className="relative z-10 flex w-[138px] flex-1 flex-col justify-between stage:w-1/2">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
               <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              随时到岗
+              {profile.status}
             </span>
 
             <div className="mt-6 stage:mt-0">
-              <p className="text-[19px] font-medium leading-6 tracking-[-0.01em] text-ink">
+              <p className="text-[19px] font-medium leading-6 tracking-[-0.01em] text-ink stage:text-[clamp(1.1875rem,1.6vw,1.625rem)] stage:leading-snug">
                 {profile.name}
               </p>
               <p className="mt-1 text-[12px] font-medium leading-4 text-ink2">{profile.role}</p>
-              <p className="mt-0.5 text-[11px] leading-4 text-ink3">现居浙江杭州</p>
+              <p className="mt-0.5 text-[11px] leading-4 text-ink3">现居{profile.province}{profile.city}</p>
             </div>
           </div>
 
           <img
-            src="/assets/yuqi-xiao-cartoon.webp"
+            src={profile.portrait}
             alt={`${profile.name} 卡通形象`}
-            className="pointer-events-none absolute bottom-2 right-3 h-[176px] w-auto select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-300 group-hover:-translate-y-0.5"
+            className="pointer-events-none absolute bottom-2 right-3 h-[176px] w-auto select-none object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.28)] transition-transform duration-300 group-hover:-translate-y-0.5 stage:h-[calc(100%_-_1rem)] stage:max-w-[55%] stage:object-right-bottom"
           />
         </Card>
 
         {/* 下卡：合并的邮箱区 + GitHub 入口 + 简历下载主按钮 */}
         <Card
-          className="flex flex-1 flex-col justify-between gap-4 p-5 stage:h-[308px] print:h-auto"
+          className="flex flex-1 flex-col justify-between gap-4 p-5 stage:flex-[3_1_0%]"
           interactive={false}
         >
           <div>
-            <p className="cjk-strict text-[16px] font-medium leading-6 text-ink">
+            <p className="cjk-strict text-[16px] font-medium leading-6 text-ink stage:text-[clamp(1rem,1.35vw,1.25rem)] stage:leading-snug">
               {profile.contact.headline}
             </p>
 
@@ -150,8 +150,8 @@ export default function Contact() {
           </div>
 
           <a
-            href="/files/xiao-yuqi-resume.pdf"
-            download="肖予琪_简历.pdf"
+            href={profile.hero.secondaryCta.href}
+            download={profile.resumeName}
             className="flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-ink text-[14px] font-medium text-void transition-opacity hover:opacity-90"
           >
             <Download size={14} />

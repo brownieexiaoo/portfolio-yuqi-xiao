@@ -1,3 +1,4 @@
+import { profile } from "../data/profile";
 import { useState } from "react";
 import { Download, FileDown, Loader2 } from "lucide-react";
 
@@ -39,8 +40,8 @@ export default function FloatingBrandExport() {
         导出 PDF
       </button>
       <a
-        href="/files/xiao-yuqi-resume.pdf"
-        download="肖予琪_简历.pdf"
+        href={profile.hero.secondaryCta.href}
+        download={profile.resumeName}
         aria-label="下载简历 PDF"
         className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-ink px-3 text-[12px] font-medium text-void transition-opacity hover:opacity-90"
       >

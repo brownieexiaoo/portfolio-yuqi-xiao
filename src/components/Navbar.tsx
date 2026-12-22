@@ -1,30 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Download, Mail, Moon, Sun } from "lucide-react";
-import { profile } from "../data/profile";
+import { profile, sections } from "../data/content";
 import { useRail } from "./railContext";
-
-const navItems = [
-  { id: "top", label: "介绍" },
-  { id: "about", label: "成果与主线" },
-  { id: "opensource", label: "个人开源" },
-  { id: "projects", label: "企业实战" },
-  { id: "methods", label: "方法手记" },
-  { id: "experience", label: "经历与联系" },
-];
-
-const groupOf = (id: string) => {
-  if (id === "top") return "top";
-  if (id === "about" || id === "threads") return "about";
-  if (id === "opensource") return "opensource";
-  if (id === "projects" || /^p\d$/.test(id)) return "projects";
-  if (id === "methods" || /^m\d$/.test(id)) return "methods";
-  if (id === "experience" || id === "contact") return "experience";
-  return "top";
-};
 
 export default function Navbar() {
   const { activeId, goTo, theme, toggleTheme } = useRail();
-  const active = groupOf(activeId);
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
 
@@ -110,8 +90,8 @@ export default function Navbar() {
             )}
           </button>
           <a
-            href="/files/xiao-yuqi-resume.pdf"
-            download="肖予琪_简历.pdf"
+            href={profile.hero.secondaryCta.href}
+            download={profile.resumeName}
             aria-label="下载简历 PDF"
             className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-ink px-3 text-[12px] font-medium text-void transition-opacity hover:opacity-90"
           >
@@ -126,8 +106,8 @@ export default function Navbar() {
           className="hidden items-center gap-0.5 rounded-[10px] bg-panel p-1 stage:flex"
           style={{ boxShadow: "var(--card-shadow)" }}
         >
-          {navItems.map((item) => {
-            const isActive = active === item.id;
+          {sections.map((item) => {
+            const isActive = activeId === item.id;
             return (
               <button
                 key={item.id}

@@ -46,7 +46,7 @@ function ProjectPanel({
     <>
       <div className="flex items-baseline gap-2.5 pr-10">
         <span className="text-[12px] font-medium text-accent">
-          {project.category === "opensource" ? "个人开源 · MIT" : "企业实战"}
+          {project.category === "opensource" ? project.badge ?? "个人开源" : "企业实战"}
         </span>
         <span className="text-[12px] text-ink3">{project.period}</span>
       </div>
@@ -131,7 +131,7 @@ function ProjectPanel({
       <p className="mt-4 text-[14px] leading-7 text-ink2">{project.summary}</p>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {project.tags.map((t) => (
+        {project.tags?.map((t) => (
           <Tag key={t}>{t}</Tag>
         ))}
       </div>
@@ -168,20 +168,22 @@ function ProjectPanel({
         </div>
       )}
 
-      <div className="mt-5">
-        <p className="text-[12px] font-medium text-ink2">结果</p>
-        <ul className="mt-2 space-y-1.5">
-          {project.results.map((r) => (
-            <li key={r} className="flex items-start gap-2 text-[13px] leading-5 text-ink2">
-              <span
-                aria-hidden
-                className="mt-[8px] h-[4px] w-[4px] shrink-0 rounded-full bg-accent"
-              />
-              {r}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {!!project.results?.length && (
+        <div className="mt-5">
+          <p className="text-[12px] font-medium text-ink2">结果</p>
+          <ul className="mt-2 space-y-1.5">
+            {project.results.map((r) => (
+              <li key={r} className="flex items-start gap-2 text-[13px] leading-5 text-ink2">
+                <span
+                  aria-hidden
+                  className="mt-[8px] h-[4px] w-[4px] shrink-0 rounded-full bg-accent"
+                />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {project.architectureImage && (
         <div className="mt-5 border-t border-line pt-4">
@@ -221,17 +223,19 @@ function ProjectPanel({
         </div>
       )}
 
-      <div className="mt-5 border-t border-line pt-4">
-        <p className="text-[12px] font-medium text-ink2">产品决策</p>
-        <div className="mt-2.5 space-y-3">
-          {project.decisions.map((d) => (
-            <div key={d.q}>
-              <p className="text-[12px] leading-4 text-ink3">Q · {d.q}</p>
-              <p className="mt-1 text-[13px] leading-6 text-ink2">{d.a}</p>
-            </div>
-          ))}
+      {!!project.decisions?.length && (
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="text-[12px] font-medium text-ink2">产品决策</p>
+          <div className="mt-2.5 space-y-3">
+            {project.decisions.map((d) => (
+              <div key={d.q}>
+                <p className="text-[12px] leading-4 text-ink3">Q · {d.q}</p>
+                <p className="mt-1 text-[13px] leading-6 text-ink2">{d.a}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <StepBar>
         <button type="button" className={stepClass} onClick={() => onOpen(prev.id)}>

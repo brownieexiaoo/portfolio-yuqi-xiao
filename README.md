@@ -1,6 +1,6 @@
 # 肖予琪 · AI 产品经理个人网站
 
-方向：**520px 居中二维 Bento 横向舞台**（对标 `horizontal.framer.website` 的版式比例、微高光阴影、3D 点阵地球与交互跑马灯）× 报告式克制文案。
+方向：**自适应 Bento 横向舞台**（对标 `horizontal.framer.website` 的版式比例、微高光阴影、3D 点阵地球与交互跑马灯）× 报告式克制文案。
 
 ## 运行
 
@@ -15,16 +15,24 @@ npm run preview  # 本地预览 dist
 
 React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · Framer Motion · lucide-react
 
-## 结构（520px 高居中 Bento 卡带，6 板块与顶栏 1:1 对应）
+## 新增项目
 
-| # | 模块 | 桌面尺寸 | 组件 |
-|---|---|---|---|
-| 01 | 介绍（卡通头像 / 主次对比导语 / 5 项代表项目快捷入口 / 3D 点阵地球） | `711 × 520` | `Hero.tsx` `DottedGlobe.tsx` |
-| 02 | 成果与主线（6 宫格不对称 Bento：上 3 核心实绩 + 下 3 能力主线） | `428 × 520` | `About.tsx` |
-| 03 | 个人开源（上下两张 615×188 开源演示宽卡：`omni-mem` 与 `饰品积木式出图 Skill` + 中腰 615×112 可点击技能跑马灯，点击弹出 3 组 20 项能力全景） | `615 × 520` | `Projects.tsx` `ProjectCard.tsx` |
-| 04 | 企业实战（三张等高 350×520 主卡：AI 中台含 11 条工作流与学情自助工作台、妙博士助学机与英语 RAG、小风知识库 Agent） | `1082 × 520` | `Projects.tsx` `ProjectCard.tsx` |
-| 05 | 方法手记（3 张 163px 等高叠卡） | `360 × 520` | `Methods.tsx` |
-| 06 | 经历与联系（左 360×520 工作与教育双卡 + 右 280×520 全身卡通形象名片与邮箱/GitHub/简历卡） | `656 × 520` | `Experience.tsx` `Contact.tsx` |
+在 `src/data/content.ts` 的 `items` 数组末尾添加一项。必填字段为唯一的 `id`、`category`（`opensource` 或 `enterprise`）、`name`、`period`、`role`、`summary`。可选 `span` 控制相对宽度（`sm` / `md` / `lg`，默认 `md`）；封面、视频、链接、决策和结果见 `src/data/profile.ts` 的 `Project` 类型。
+
+桌面开源项目每两项共用一列，取较宽者的权重，落单项目独占一列；企业项目每项一列。新增列沿轨道向右延展，超宽章节用方向键分屏查看。窄屏和打印按单列排列。桌面介绍卡只放前五个代表项目。
+
+## 结构
+
+`content.ts` 的 `sections` 同时控制顶栏与轨道顺序。列宽由 `Rail.tsx` 的语义档位和项目网格所需最小宽度共同决定；高度填满上下控件之间的空间。
+
+| 模块 | 宽度档位 | 组件 |
+|---|---|---|
+| 介绍 | wide | `Hero.tsx`、`DottedGlobe.tsx` |
+| 成果与主线 | standard | `About.tsx` |
+| 个人开源与技能跑马灯 | standard | `Projects.tsx`、`ProjectCard.tsx` |
+| 企业实战 | full | `Projects.tsx`、`ProjectCard.tsx` |
+| 方法手记 | narrow | `Methods.tsx` |
+| 经历与联系 | wide | `Experience.tsx`、`Contact.tsx` |
 
 ## 响应式
 
@@ -32,7 +40,7 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · Framer Motion · lucide-re
 - 其余视口：纵向堆叠，内容区最大宽度 860px，卡片高度自适应。顶部保留主题切换、复制邮箱与简历下载；底部保留联系卡。横竖屏切换时保留当前章节。
 - 修改横向舞台断点时，同步更新 `tailwind.config.js` 的 `stage` 与 `Rail.tsx` 的 `STAGE_QUERY`。
 
-舞台与固定层：`Rail.tsx`（520px 居中舞台 + `Column` + `useRail`）、`railContext.ts`（主题与详情弹窗状态）、`DetailModal.tsx`（项目 16:9 演示视频 / `omni-mem` 架构大图点击放大 / 工作流清单 / 3 组 20 项能力全景 / 方法 / 主线详情弹窗）、`Navbar.tsx`（顶部居中 64×36 暗/亮色切换胶囊 + 6 章节跳转）、`StageChrome.tsx`（底部居中署名与邮箱复制 / GitHub 图标）、`FloatingBrandExport.tsx`（右下角 PDF 导出与简历下载）、`Card.tsx`（卡片基元、`GitHubIcon` 与内联 `SpriteIcon`）。
+舞台与固定层：`Rail.tsx`（全高舞台 + `Column` + `useRail`）、`railContext.ts`（主题与详情弹窗状态）、`DetailModal.tsx`（项目 16:9 演示视频 / `omni-mem` 架构大图点击放大 / 工作流清单 / 3 组 20 项能力全景 / 方法 / 主线详情弹窗）、`Navbar.tsx`（顶部居中 64×36 暗/亮色切换胶囊 + 6 章节跳转）、`StageChrome.tsx`（底部居中署名与邮箱复制 / GitHub 图标）、`FloatingBrandExport.tsx`（右下角 PDF 导出与简历下载）、`Card.tsx`（卡片基元、`GitHubIcon` 与内联 `SpriteIcon`）。
 
 ## 部署（Cloudflare Pages）
 

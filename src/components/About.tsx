@@ -1,131 +1,75 @@
 import { ArrowUpRight } from "lucide-react";
+import { profile } from "../data/profile";
 import { Card, SpriteIcon } from "./Card";
-import { Column, useRail } from "./Rail";
+import { useRail } from "./Rail";
+
+const arrow = <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />;
+const grid = "grid gap-4 stage:flex-1 stage:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)] stage:grid-rows-2";
+const featured = "group flex min-h-[164px] min-w-0 flex-col justify-between gap-4 p-5 stage:row-span-2";
+const small = "group flex min-h-[112px] min-w-0 flex-col justify-between gap-3 p-4";
+
+function Glyph({ name }: { name: string }) {
+  return (
+    <span className="grid h-9 w-9 place-items-center rounded-xl bg-subtle ring-1 ring-line">
+      <SpriteIcon name={name} className="h-4 w-4 text-ink" />
+    </span>
+  );
+}
 
 export default function About() {
   const { openModal } = useRail();
+  const [main, ...stats] = profile.stats;
+  const [lead, ...threads] = profile.threads;
 
   return (
-    <Column id="about" index="02" label="成果与主线" size="bento">
-      <div className="flex flex-col gap-4 stage:h-full">
-        <div className="grid grid-cols-1 gap-4 stage:h-[252px] stage:grid-cols-[229px_183px] print:h-auto">
-          <Card
-            bento
-            onClick={() => openModal({ type: "project", id: "p2" })}
-            className="group flex min-h-[164px] flex-col justify-between gap-4 p-5 stage:h-[252px] print:h-auto"
-          >
-            <div className="flex items-start justify-between">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-subtle ring-1 ring-line">
-                <SpriteIcon name="icon-sparkles" className="h-4 w-4 text-ink" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-ink3/75 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+    <div className="flex flex-col gap-4 stage:flex-1">
+      <div className={grid}>
+        <Card bento onClick={() => openModal({ type: "project", id: main.projectId })} className={featured}>
+          <div className="flex items-start justify-between">
+            <Glyph name={main.icon} />
+            {arrow}
+          </div>
+          <div>
+            <p className="text-[28px] font-semibold leading-8 tracking-tight text-ink stage:text-[clamp(1.75rem,2.5vw,2.75rem)] stage:leading-none">{main.value}</p>
+            <p className="mt-1 text-[15px] font-medium leading-5 text-ink">{main.label}</p>
+            <p className="mt-0.5 text-[13px] leading-4 text-ink2">{main.note}</p>
+          </div>
+        </Card>
+        {stats.map((stat) => (
+          <Card key={stat.label} bento onClick={() => openModal({ type: "project", id: stat.projectId })} className={small}>
+            <div className="flex items-center justify-between">
+              <SpriteIcon name={stat.icon} className="h-4 w-4 text-ink2" />
+              <span className="text-[15px] font-semibold tracking-tight text-ink stage:text-[clamp(0.9375rem,1.35vw,1.25rem)]">{stat.value}</span>
             </div>
-            <div>
-              <p className="text-[28px] font-semibold leading-8 tracking-tight text-ink">500+</p>
-              <p className="mt-1 text-[15px] font-medium leading-5 text-ink">学校完成落地安装</p>
-              <p className="mt-0.5 text-[13px] leading-4 text-ink2">妙博士 AI 助学机（产品整体）</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[13px] font-medium leading-4 text-ink2 transition-colors group-hover:text-ink">{stat.label}</p>
+              {arrow}
             </div>
           </Card>
-
-          <div className="flex flex-col gap-4 stage:h-[252px] print:h-auto">
-            <Card
-              bento
-              onClick={() => openModal({ type: "project", id: "p2" })}
-              className="group flex min-h-[112px] flex-col justify-between gap-3 p-4 stage:h-[118px] print:h-auto"
-            >
-              <div className="flex items-center justify-between">
-                <SpriteIcon name="icon-database-search" className="h-4 w-4 text-ink2" />
-                <span className="text-[15px] font-semibold tracking-tight text-ink">&gt;70%</span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-medium leading-4 text-ink2 transition-colors group-hover:text-ink">
-                  英语选材耗时降幅
-                </p>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-              </div>
-            </Card>
-
-            <Card
-              bento
-              onClick={() => openModal({ type: "project", id: "p3" })}
-              className="group flex min-h-[112px] flex-col justify-between gap-3 p-4 stage:h-[118px] print:h-auto"
-            >
-              <div className="flex items-center justify-between">
-                <SpriteIcon name="icon-bot" className="h-4 w-4 text-ink2" />
-                <span className="text-[15px] font-semibold tracking-tight text-ink">−60%</span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[13px] font-medium leading-4 text-ink2 transition-colors group-hover:text-ink">
-                  新人熟悉产品周期
-                </p>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-              </div>
-            </Card>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 stage:h-[252px] stage:grid-cols-[229px_183px] print:h-auto">
-          <Card
-            bento
-            onClick={() => openModal({ type: "thread", id: "t1" })}
-            className="group flex min-h-[164px] flex-col justify-between gap-4 p-5 stage:h-[252px] print:h-auto"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-subtle ring-1 ring-line">
-                <SpriteIcon name="icon-layers" className="h-4 w-4 text-ink" />
-              </span>
-              <span className="inline-flex items-center gap-1 text-[12px] text-ink3">
-                主线 · 技术理解
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-              </span>
-            </div>
-            <div>
-              <p className="text-[14px] font-medium leading-5 text-ink">
-                为什么选 Dify 而非继续自研
-              </p>
-              <p className="mt-1 line-clamp-3 text-[12px] leading-5 text-ink2">
-                底层开源引擎 + 上层业务中台，补齐权限与多租户隔离
-              </p>
-            </div>
-          </Card>
-
-          <div className="flex flex-col gap-4 stage:h-[252px] print:h-auto">
-            <Card
-              bento
-              onClick={() => openModal({ type: "thread", id: "t2" })}
-              className="group flex min-h-[112px] flex-col justify-between gap-3 p-4 stage:h-[118px] print:h-auto"
-            >
-              <div className="flex items-start justify-between gap-1.5">
-                <SpriteIcon name="icon-workflow" className="h-4 w-4 shrink-0 text-ink2" />
-                <span className="inline-flex items-center gap-1 text-[12px] text-ink3">
-                  主线 · 场景设计
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-                </span>
-              </div>
-              <p className="text-[13px] font-medium leading-5 text-ink">
-                把业务痛点翻译成 AI 方案
-              </p>
-            </Card>
-
-            <Card
-              bento
-              onClick={() => openModal({ type: "thread", id: "t3" })}
-              className="group flex min-h-[112px] flex-col justify-between gap-3 p-4 stage:h-[118px] print:h-auto"
-            >
-              <div className="flex items-start justify-between gap-1.5">
-                <SpriteIcon name="icon-badge-check" className="h-4 w-4 shrink-0 text-ink2" />
-                <span className="inline-flex items-center gap-1 text-[12px] text-ink3">
-                  主线 · 落地闭环
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink3/65 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-                </span>
-              </div>
-              <p className="text-[13px] font-medium leading-5 text-ink">
-                上线之后，怎么证明效果
-              </p>
-            </Card>
-          </div>
-        </div>
+        ))}
       </div>
-    </Column>
+
+      <div className={grid}>
+        <Card bento onClick={() => openModal({ type: "thread", id: lead.id })} className={featured}>
+          <div className="flex items-start justify-between gap-2">
+            <Glyph name={lead.icon} />
+            <span className="inline-flex items-center gap-1 text-[12px] text-ink3">主线 · {lead.label}{arrow}</span>
+          </div>
+          <div>
+            <p className="text-[14px] font-medium leading-5 text-ink stage:text-[clamp(0.875rem,1.15vw,1.125rem)] stage:leading-snug">{lead.teaser}</p>
+            <p className="mt-1 line-clamp-3 text-[12px] leading-5 text-ink2">{lead.caption}</p>
+          </div>
+        </Card>
+        {threads.map((thread) => (
+          <Card key={thread.id} bento onClick={() => openModal({ type: "thread", id: thread.id })} className={small}>
+            <div className="flex items-start justify-between gap-1.5">
+              <SpriteIcon name={thread.icon} className="h-4 w-4 shrink-0 text-ink2" />
+              <span className="inline-flex items-center gap-1 text-[12px] text-ink3">主线 · {thread.label}{arrow}</span>
+            </div>
+            <p className="text-[13px] font-medium leading-5 text-ink">{thread.line}</p>
+          </Card>
+        ))}
+      </div>
+    </div>
   );
 }

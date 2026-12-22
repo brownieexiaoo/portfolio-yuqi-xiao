@@ -163,6 +163,7 @@ body {
   }
 
   .rail {
+    width: 100%;
     transform: none !important;
     display: flex !important;
     flex-direction: column !important;
@@ -179,5 +180,13 @@ body {
     overflow: visible !important;
     break-inside: avoid;
     page-break-after: always;
+  }
+
+  .rail-col:last-child {
+    page-break-after: auto;
+  }
+
+  .card {
+    break-inside: avoid;
   }
 }

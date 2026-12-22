@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import { RailContext, useRail, type ModalTarget } from "./railContext";
 import Navbar from "./Navbar";
@@ -22,12 +23,20 @@ function chapterStops(cols: HTMLElement[], travel: number) {
   const inset = cols[0].offsetLeft;
   const last = cols[cols.length - 1].offsetLeft - inset;
   const usable = window.innerWidth - 2 * inset;
-  return cols.map((col) => {
+  return cols.flatMap((col) => {
     const start = col.offsetLeft - inset;
     const proportional = (start / last) * travel;
     // Keep each card fully visible when possible; start wide sections at the left.
     const earliest = start - Math.max(0, usable - col.offsetWidth);
-    return { id: col.id, x: Math.max(earliest, proportional) };
+    const x = Math.max(earliest, proportional);
+    // Keep every page of an expanded project group reachable by keyboard.
+    const overflow = Math.max(0, col.offsetWidth - usable);
+    const pages = Math.ceil(overflow / usable);
+    return Array.from({ length: pages + 1 }, (_, page) => ({
+      id: col.id,
+      page,
+      x: Math.round(x + Math.min(page * usable, overflow)),
+    }));
   });
 }
 
@@ -44,36 +53,28 @@ function useIsDesktop() {
   return desktop;
 }
 
-const WIDTHS = {
-  sm: "stage:w-[280px]",
-  md: "stage:w-[360px]",
-  bento: "stage:w-[428px]",
-  carousel: "stage:w-[426px]",
-  intro: "stage:w-[711px]",
-  opensource: "stage:w-[615px]",
-  enterprise: "stage:w-[1082px]",
-  closing: "stage:w-[656px]",
-  work: "stage:w-[1347px]",
-  wide: "stage:w-[720px]",
+const SPAN = {
+  narrow: "stage:flex-[0_0_clamp(360px,30vw,480px)]",
+  standard: "stage:flex-[0_0_clamp(428px,36vw,680px)]",
+  wide: "stage:flex-[0_0_clamp(656px,56vw,920px)]",
+  full: "stage:flex-[0_0_clamp(1010px,85vw,1400px)]",
 } as const;
 
-/**
- * Horizontal Bento slot: on desktop, every slot is an exact 520px-tall block
- * inside the centered horizontal strip (no noisy column header above cards).
- */
 export function Column({
   id,
   index,
   label,
   children,
-  size = "md",
+  span,
+  minWidth,
   className = "",
 }: {
   id: string;
   index?: string;
   label: string;
   children: ReactNode;
-  size?: keyof typeof WIDTHS;
+  span: keyof typeof SPAN;
+  minWidth?: string;
   className?: string;
 }) {
   const { activeId, goTo } = useRail();
@@ -87,20 +88,21 @@ export function Column({
       data-index={index}
       data-label={label}
       aria-label={label}
-      className={`rail-col group/col relative flex w-full shrink-0 scroll-mt-24 flex-col stage:h-[520px] print:h-auto ${WIDTHS[size]} ${className}`}
+      style={{ "--track-min": minWidth } as CSSProperties}
+      className={`rail-col group/col relative flex w-full shrink-0 scroll-mt-24 flex-col stage:h-full stage:min-h-0 stage:min-w-[var(--track-min,0px)] print:h-auto ${SPAN[span]} ${className}`}
     >
-      {/* 板块间垂直微刻度分割线（仅在桌面端板块间隙正中浮现，不破坏 520px 卡片高度） */}
+      {/* 板块间垂直微刻度分割线（仅在桌面端板块间隙正中浮现） */}
       {!isFirst && (
         <div
           aria-hidden
-          className="no-print pointer-events-none absolute -left-[18.5px] top-8 hidden h-[456px] w-px stage:block"
+          className="no-print pointer-events-none absolute -left-[18.5px] bottom-8 top-8 hidden w-px stage:block"
         >
           <div className="h-full w-px bg-gradient-to-b from-transparent via-line to-transparent" />
           <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] bg-panel ring-1 ring-line" />
         </div>
       )}
 
-      {/* 浮于 520px 卡带顶沿外侧的微缩章节锚标：不动卡片高度，让每个板块边界一目了然 */}
+      {/* 浮于卡带顶沿外侧的微缩章节锚标：不动卡片高度，让每个板块边界一目了然 */}
       {index && (
         <button
           type="button"
@@ -193,6 +195,7 @@ export default function Rail({
     const mode = window.matchMedia(STAGE_QUERY);
     let travel = 0;
     let frame = 0;
+    let snapped: { id: string; page: number } | undefined;
 
     const paint = () => {
       frame = 0;
@@ -213,6 +216,7 @@ export default function Rail({
       const nearest = stops.current.reduce((best, stop) =>
         Math.abs(stop.x - x) < Math.abs(best.x - x) ? stop : best
       );
+      snapped = Math.abs(nearest.x - x) <= 1 ? nearest : undefined;
       setActiveId(nearest.id);
     };
 
@@ -223,6 +227,13 @@ export default function Rail({
         travel = Math.max(0, rail.scrollWidth - window.innerWidth);
         stops.current = chapterStops(cols, travel);
         stage.style.height = `${window.innerHeight + travel}px`;
+        if (snapped) {
+          const pages = stops.current.filter((stop) => stop.id === snapped?.id);
+          const target = pages[snapped.page] ?? pages[pages.length - 1];
+          if (target && Math.abs(-stage.getBoundingClientRect().top - target.x) > 1) {
+            window.scrollTo({ top: stage.offsetTop + target.x, behavior: "instant" });
+          }
+        }
       }
       paint();
     };
@@ -238,6 +249,7 @@ export default function Rail({
     }
     const observer = new ResizeObserver(layout);
     observer.observe(rail);
+    cols.forEach((col) => observer.observe(col));
     window.addEventListener("resize", layout);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -248,7 +260,7 @@ export default function Rail({
       rail.style.transform = "";
       if (stage) stage.style.height = "";
     };
-  }, [desktop, goTo]);
+  }, [desktop, goTo, children]);
 
   // Desktop: translate horizontal trackpad swipes (deltaX / Shift+wheel) and Left/Right arrow keys into rail travel
   useEffect(() => {
@@ -283,20 +295,18 @@ export default function Rail({
         return;
       }
 
-      const stage = stageRef.current;
-      const rail = railRef.current;
-      if (!stage || !rail) return;
-
       const top = stage.getBoundingClientRect().top + window.scrollY;
-      const travel = Math.max(0, rail.scrollWidth - window.innerWidth);
-      const step = e.key === "ArrowRight" ? 420 : -420;
-      const nextY = clamp(window.scrollY + step, top, top + travel);
+      const forward = e.key === "ArrowRight";
+      const x = window.scrollY - top;
+      const ordered = forward ? stops.current : [...stops.current].reverse();
+      const next = ordered.find((stop) => forward ? stop.x > x + 1 : stop.x < x - 1);
+      if (!next) return;
       const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth";
 
       e.preventDefault();
-      window.scrollTo({ top: nextY, behavior: smooth });
+      window.scrollTo({ top: top + next.x, behavior: smooth });
     };
 
     // Native vertical scrolling and pinch zoom stay with the browser.
@@ -340,10 +350,10 @@ export default function Rail({
       <Navbar />
       {desktop ? (
         <div ref={stageRef} className="stage-wrap relative">
-          <div className="rail-viewport sticky top-0 flex touch-pan-y touch-pinch-zoom items-center overflow-hidden compact:pt-8">
+          <div className="rail-viewport sticky top-0 flex touch-pan-y touch-pinch-zoom items-stretch overflow-hidden">
             <div
               ref={railRef}
-              className="rail flex h-[520px] items-stretch gap-9 px-[72px]"
+              className="rail flex h-full shrink-0 items-stretch gap-9 px-[72px] pb-20 pt-28 compact:pb-14 compact:pt-[88px]"
             >
               {children}
             </div>
