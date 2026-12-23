@@ -32,7 +32,7 @@ export default function Navbar() {
 
   return (
     <header
-      className="no-print pointer-events-none fixed inset-x-0 top-4 z-40 flex items-center justify-center px-5 stage:top-7 compact:top-2 stage:px-6"
+      className="no-print print:hidden pointer-events-none fixed inset-x-0 top-4 z-40 flex items-center justify-center px-5 stage:top-7 compact:top-2 stage:px-6"
       aria-label="舞台顶部控制"
     >
       <div className="pointer-events-auto flex w-full items-center justify-between gap-2.5 stage:w-auto stage:justify-center">
@@ -42,15 +42,14 @@ export default function Navbar() {
           onClick={toggleTheme}
           aria-label={theme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
           title={theme === "dark" ? "切换到亮色模式" : "切换到暗色模式"}
-          className="relative flex h-9 w-16 shrink-0 items-center rounded-[10px] bg-panel p-1 transition-colors duration-200"
-          style={{ boxShadow: "var(--card-shadow)" }}
+          className="glass-chrome relative flex h-9 w-16 shrink-0 items-center rounded-[10px] p-1 transition-colors duration-200"
         >
           <span
             aria-hidden
             className={`absolute top-1 h-7 w-7 rounded-[6px] transition-transform duration-200 ease-stage ${
               theme === "dark"
-                ? "translate-x-7 bg-zinc-800 shadow-[0_2px_4px_rgba(0,0,0,0.25)]"
-                : "translate-x-0 bg-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                ? "translate-x-7 bg-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_6px_rgba(0,0,0,0.28)]"
+                : "translate-x-0 bg-white/90 shadow-[0_1px_3px_rgba(24,24,27,0.12)]"
             }`}
           />
           <span className="relative z-10 grid h-7 w-7 place-items-center text-ink2">
@@ -63,8 +62,7 @@ export default function Navbar() {
 
         {/* Mobile quick actions: email copy + resume PDF download */}
         <div
-          className="flex h-9 items-center gap-1 rounded-[10px] bg-panel p-1 stage:hidden"
-          style={{ boxShadow: "var(--card-shadow)" }}
+          className="glass-chrome flex h-9 items-center gap-1 rounded-[10px] p-1 stage:hidden"
           aria-label="快捷联系与简历"
         >
           <button
@@ -103,8 +101,7 @@ export default function Navbar() {
         {/* Subtle floating section pill navigation */}
         <nav
           aria-label="横向章节跳转"
-          className="hidden items-center gap-0.5 rounded-[10px] bg-panel p-1 stage:flex"
-          style={{ boxShadow: "var(--card-shadow)" }}
+          className="glass-chrome hidden items-center gap-0.5 rounded-[10px] p-1 stage:flex"
         >
           {sections.map((item) => {
             const isActive = activeId === item.id;
@@ -116,8 +113,10 @@ export default function Navbar() {
                 onClick={() => goTo(item.id)}
                 className={`h-7 rounded-[6px] px-2.5 text-[12px] font-medium transition-all duration-200 ${
                   isActive
-                    ? "bg-subtle text-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
-                    : "text-ink2 hover:text-ink"
+                    ? theme === "dark"
+                      ? "bg-white/[0.12] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.2)]"
+                      : "bg-zinc-900/[0.07] text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_1px_2px_rgba(24,24,27,0.06)]"
+                    : "text-ink2 hover:bg-subtle hover:text-ink"
                 }`}
               >
                 {item.label}

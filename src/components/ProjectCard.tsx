@@ -168,7 +168,7 @@ export function VideoStatusPill({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-medium leading-4 text-white/95 ring-1 ring-white/20 backdrop-blur-md transition-colors ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-medium leading-4 text-white/95 ring-1 ring-white/20 backdrop-blur-md transition-colors print:hidden ${className}`}
     >
       {isPlaying ? (
         <>
@@ -188,7 +188,9 @@ export function VideoStatusPill({
   );
 }
 
-export type ProjectCardVariant = "tall" | "wide" | "feature";
+const DARK_TONE_PROJECT_IDS = new Set(["omni-mem", "newgang", "sealmark"]);
+
+export type ProjectCardVariant = "tall" | "wide" | "feature" | "showcase" | "compact";
 
 export default function ProjectCard({
   project,
@@ -202,6 +204,229 @@ export default function ProjectCard({
   const cover = getProjectCover(project);
   const open = () => openModal({ type: "project", id: project.id });
   const isCardHovered = hovering && !modal;
+  const toneForDark = DARK_TONE_PROJECT_IDS.has(project.id);
+
+  if (variant === "showcase") {
+    const previewSrc = project.imageCover?.src ?? project.video?.poster ?? cover?.src;
+    const previewAlt = project.imageCover?.alt ?? project.name;
+    const hasPreview = Boolean(previewSrc || project.video);
+    const hasLiveDemo = project.links?.some((link) => link.type === "demo");
+    const mediaBadge = hasLiveDemo
+      ? `${project.badge ?? "MIT 开源"} · 含在线体验看板`
+      : (project.badge ?? project.imageCover?.badge ?? "MIT 开源");
+    const ctaLabel = project.architectureImage ? "查看演示与架构" : "查看项目详情";
+    const featuredTags = (project.tags ?? [])
+      .filter((tag) => tag !== project.badge && tag !== "MIT 开源")
+      .slice(0, 2);
+
+    return (
+      <div
+        onMouseEnter={project.video ? () => setHovering(true) : undefined}
+        onMouseLeave={project.video ? () => setHovering(false) : undefined}
+        className="min-w-0 stage:h-full print:!h-auto"
+      >
+        <Card
+          bento
+          onClick={open}
+          className="group flex h-full min-h-0 w-full flex-col justify-between gap-4 p-5 compact:gap-2.5 compact:p-4 print:!h-auto"
+        >
+          {hasPreview && (
+            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line">
+              {project.video ? (
+                <HoverVideoMedia
+                  posterSrc={previewSrc}
+                  posterAlt={previewAlt}
+                  video={project.video}
+                  hovering={isCardHovered}
+                  toneForDark={toneForDark}
+                  renderOverlay={(isPlaying) => (
+                    <>
+                      <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
+                      />
+                      <span
+                        aria-hidden
+                        className={`pointer-events-none absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-md transition-all duration-300 print:hidden ${
+                          isPlaying
+                            ? "scale-95 opacity-0"
+                            : "opacity-0 group-hover:scale-105 group-hover:opacity-100"
+                        }`}
+                      >
+                        <Play className="ml-0.5 h-4 w-4 fill-current" />
+                      </span>
+                      <span className="absolute bottom-2.5 left-2.5 inline-flex max-w-[calc(100%-7.5rem)] items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-medium leading-4 text-white/95 ring-1 ring-white/20 backdrop-blur-md">
+                        <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                        <span className="truncate">{mediaBadge}</span>
+                      </span>
+                      <VideoStatusPill
+                        isPlaying={isPlaying}
+                        idleLabel={project.video!.duration ? `${project.video!.duration} 演示` : "观看演示"}
+                        duration={project.video!.duration}
+                        className="absolute bottom-2.5 right-2.5"
+                      />
+                    </>
+                  )}
+                />
+              ) : (
+                <>
+                  {previewSrc && (
+                    <img
+                      src={previewSrc}
+                      alt={previewAlt}
+                      loading="eager"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain stage:group-hover:scale-100"
+                    />
+                  )}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
+                  />
+                  <span className="absolute bottom-2.5 left-2.5 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-medium leading-4 text-white/95 ring-1 ring-white/20 backdrop-blur-md">
+                    <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    <span className="truncate">{mediaBadge}</span>
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="min-w-0">
+            <p className="truncate text-[12px] leading-4 text-ink3 tabular-nums">
+              {project.period} · {project.role}
+            </p>
+            <h3 className="mt-1.5 text-balance text-[20px] font-semibold leading-snug text-ink stage:text-[22px]">
+              {project.name}
+            </h3>
+            <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-ink2 compact:mt-1.5 compact:leading-[18px]">
+              {project.summary}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-3.5 py-2 text-[12.5px] font-medium leading-4 text-ink ring-1 ring-inset ring-line transition-colors group-hover:ring-accent compact:py-1.5 print:hidden">
+              <span>{ctaLabel}</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </span>
+
+            {featuredTags.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {featuredTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : hasLiveDemo ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
+                含在线体验看板
+              </span>
+            ) : null}
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (variant === "compact") {
+    const previewSrc = project.imageCover?.src ?? project.video?.poster ?? cover?.src;
+    const previewAlt = project.imageCover?.alt ?? project.name;
+    const hasPreview = Boolean(previewSrc || project.video);
+
+    return (
+      <div
+        onMouseEnter={project.video ? () => setHovering(true) : undefined}
+        onMouseLeave={project.video ? () => setHovering(false) : undefined}
+        className="min-w-0 stage:h-full print:!h-auto"
+      >
+        <Card
+          bento
+          onClick={open}
+          className="group flex h-full min-h-0 w-full flex-col justify-between gap-2.5 p-4 compact:gap-2 compact:p-3.5 print:!h-auto"
+        >
+          <div className="flex min-w-0 items-center gap-3.5 compact:gap-2.5">
+            {hasPreview && (
+              <div className="compact-card-thumb relative aspect-video w-[116px] shrink-0 overflow-hidden rounded-xl bg-subtle ring-1 ring-inset ring-line stage:w-[126px] compact:w-[108px]">
+                {project.video ? (
+                  <HoverVideoMedia
+                    posterSrc={previewSrc}
+                    posterAlt={previewAlt}
+                    video={project.video}
+                    hovering={isCardHovered}
+                    toneForDark={toneForDark}
+                    renderOverlay={(isPlaying) => (
+                      <>
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"
+                        />
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute bottom-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/75 text-white/95 ring-1 ring-white/20 backdrop-blur-sm print:hidden"
+                        >
+                          {isPlaying ? (
+                            <span className="relative flex h-2 w-2">
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+                              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                            </span>
+                          ) : (
+                            <Play className="ml-0.5 h-2.5 w-2.5 fill-current" />
+                          )}
+                        </span>
+                      </>
+                    )}
+                  />
+                ) : (
+                  previewSrc && (
+                    <img
+                      src={previewSrc}
+                      alt={previewAlt}
+                      loading="eager"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] stage:object-contain stage:group-hover:scale-100"
+                    />
+                  )
+                )}
+              </div>
+            )}
+
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-center gap-1.5 text-[10px] leading-4 text-ink3">
+                <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                <span className="shrink-0 font-medium text-ink2">{project.badge ?? "MIT 开源"}</span>
+                <span aria-hidden className="shrink-0">·</span>
+                <span className="min-w-0 truncate tabular-nums">{project.period}</span>
+              </div>
+              <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">
+                {project.name}
+              </h3>
+            </div>
+          </div>
+
+          <p className="line-clamp-2 text-[12px] leading-[18px] text-ink2">
+            {project.summary}
+          </p>
+
+          <div className="flex items-center justify-between gap-2 text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink print:hidden">
+            <span className="truncate">
+              {project.video ? "点击观看演示 →" : "点击查看项目详情 →"}
+            </span>
+            <ArrowUpRight
+              size={13}
+              aria-hidden="true"
+              className="shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+            />
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   if (variant !== "tall") {
     const feature = variant === "feature";
@@ -220,40 +445,43 @@ export default function ProjectCard({
         className="min-w-0 stage:h-full print:!h-auto"
       >
         <Card
+          bento
           onClick={open}
-          className={`group flex w-full flex-col gap-4 p-5 stage:h-full stage:justify-center stage:p-4 stage:[container-type:size] compact:gap-3 compact:p-3 print:!flex print:!h-auto ${
+          className={`group flex w-full flex-col gap-4 p-5 stage:h-full stage:justify-center stage:p-5 stage:[container-type:size] compact:gap-3 compact:p-4 print:!flex print:!h-auto ${
             split ? "stage:flex-row stage:items-center" : ""
           }`}
         >
-          <div className={`flex min-w-0 flex-1 flex-col justify-between gap-2.5 stage:justify-start stage:gap-2 compact:gap-1 ${
+          <div className={`flex min-w-0 flex-1 flex-col justify-between gap-3 stage:justify-start stage:gap-2.5 compact:gap-2 ${
             split ? "" : "stage:flex-none"
           } ${feature && hasPreview ? featureWidth : ""}`}>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[11px] leading-4 text-ink3">
-                  {project.period} · {project.role}
-                </p>
+            <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
                 {project.category === "opensource" && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
                     <span aria-hidden className="h-1 w-1 rounded-full bg-accent" />
                     {project.badge ?? "个人开源"}
                   </span>
                 )}
+                <p className="min-w-0 truncate text-[11px] leading-4 text-ink3 tabular-nums">
+                  {project.period} · {project.role}
+                </p>
               </div>
-              <h3 className="mt-1 text-balance text-[17px] font-medium leading-6 text-ink">
+              <h3 className="mt-2 text-balance text-[18px] font-semibold leading-snug text-ink stage:text-[19px]">
                 {project.name}
               </h3>
-              <p className={`mt-1 line-clamp-2 text-[12px] leading-5 text-ink2 stage:line-clamp-3 compact:leading-4 ${feature ? "stage:[@media(min-height:820px)]:line-clamp-4 stage:text-sm" : ""}`}>
+              <p className={`mt-1.5 line-clamp-3 text-[12.5px] leading-[19px] text-ink2 stage:text-[13px] stage:leading-5 compact:leading-[18px] ${feature ? "stage:[@media(min-height:820px)]:line-clamp-4 stage:text-sm" : ""}`}>
                 {project.summary}
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 stage:justify-start compact:gap-y-1">
-              <p className="text-[11px] leading-4 text-ink3 transition-colors group-hover:text-ink">
-                {project.video
-                  ? project.video.duration
-                    ? `点击观看 ${project.video.duration} ${demoLabel} →`
-                    : `点击观看${demoLabel} →`
-                  : "点击查看项目详情 →"}
+            <div className={`flex flex-wrap items-center justify-between gap-2 stage:justify-start compact:gap-y-1${!hasLiveDemo ? " print:hidden" : ""}`}>
+              <p className="inline-flex items-center gap-1 text-[11.5px] font-medium leading-4 text-ink3 transition-colors group-hover:text-ink print:hidden">
+                <span>
+                  {project.video
+                    ? project.video.duration
+                      ? `点击观看 ${project.video.duration} ${demoLabel} →`
+                      : `点击观看${demoLabel} →`
+                    : "点击查看项目详情 →"}
+                </span>
               </p>
               {hasLiveDemo && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-medium leading-4 text-ink2 ring-1 ring-inset ring-line">
@@ -265,7 +493,7 @@ export default function ProjectCard({
           </div>
 
           {hasPreview && <div className={`relative aspect-video min-w-0 shrink-0 overflow-hidden rounded-2xl bg-subtle ring-1 ring-inset ring-line ${
-            feature ? `stage:order-first ${featureWidth}` : "stage:w-[min(49%,calc(100cqh*16/9))]"
+            feature ? `stage:order-first ${featureWidth}` : "stage:w-[min(47%,calc(100cqh*16/9))]"
           }`}>
             {project.video ? (
               <HoverVideoMedia
@@ -273,7 +501,7 @@ export default function ProjectCard({
                 posterAlt={previewAlt}
                 video={project.video}
                 hovering={isCardHovered}
-                toneForDark={project.id === "omni-mem"}
+                toneForDark={toneForDark}
                 renderOverlay={(isPlaying) => (
                   <>
                     <div
@@ -282,7 +510,7 @@ export default function ProjectCard({
                     />
                     <span
                       aria-hidden
-                      className={`pointer-events-none absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-md transition-all duration-300 ${
+                      className={`pointer-events-none absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white ring-1 ring-white/25 backdrop-blur-md transition-all duration-300 print:hidden ${
                         isPlaying
                           ? "scale-95 opacity-0"
                           : "opacity-0 group-hover:scale-105 group-hover:opacity-100"
@@ -373,7 +601,7 @@ export default function ProjectCard({
                     duration={project.video!.duration}
                     className="absolute bottom-2.5 right-2.5"
                   />
-                  <span className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/65 ring-1 ring-white/15 backdrop-blur-md">
+                  <span className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/65 ring-1 ring-white/15 backdrop-blur-md print:hidden">
                     <ArrowUpRight className="h-3.5 w-3.5 text-white/80 transition-colors group-hover:text-white" />
                   </span>
                 </>
@@ -410,7 +638,7 @@ export default function ProjectCard({
               <span className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-20px)] truncate rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] leading-4 text-white/70 backdrop-blur-sm">
                 {project.imageCover ? project.imageCover.badge : "概念示意图 · 非产品截图"}
               </span>
-              <span className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/55 backdrop-blur-sm">
+              <span className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/55 backdrop-blur-sm print:hidden">
                 <ArrowUpRight className="h-3.5 w-3.5 text-white/70 transition-colors group-hover:text-white" />
               </span>
             </>

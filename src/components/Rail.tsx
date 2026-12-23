@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
+import { ChevronRight } from "lucide-react";
 import { RailContext, useRail, type ModalTarget } from "./railContext";
 import Navbar from "./Navbar";
 import StageChrome from "./StageChrome";
@@ -144,8 +145,27 @@ export default function Rail({
   const railRef = useRef<HTMLDivElement>(null);
   const stops = useRef<ReturnType<typeof chapterStops>>([]);
   const [activeId, setActiveId] = useState("top");
+  const activeIdRef = useRef("top");
+  const [atStart, setAtStart] = useState(true);
+  const atStartRef = useRef(true);
+  const [sectionIds, setSectionIds] = useState<string[]>([]);
+  const sectionIdsRef = useRef<string[]>([]);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [modal, setModal] = useState<ModalTarget>(null);
+
+  const updateActiveId = useCallback((nextId: string) => {
+    if (activeIdRef.current !== nextId) {
+      activeIdRef.current = nextId;
+      setActiveId(nextId);
+    }
+  }, []);
+
+  const updateAtStart = useCallback((nextAtStart: boolean) => {
+    if (atStartRef.current !== nextAtStart) {
+      atStartRef.current = nextAtStart;
+      setAtStart(nextAtStart);
+    }
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -177,11 +197,32 @@ export default function Rail({
         const chapter = el.closest("[data-col]")?.id;
         const target = stops.current.find((stop) => stop.id === chapter);
         if (!target) return;
-        if (stage.offsetHeight <= window.innerHeight) setActiveId(target.id);
+        if (stage.offsetHeight <= window.innerHeight) updateActiveId(target.id);
         window.scrollTo({ top: top + target.x, behavior });
       } else {
         el.scrollIntoView({ behavior, block: "start" });
       }
+    },
+    [desktop, updateActiveId]
+  );
+
+  const stepSection = useCallback(
+    (delta: -1 | 1) => {
+      if (!desktop) return;
+      const stage = stageRef.current;
+      if (!stage || stops.current.length === 0) return;
+
+      const top = stage.getBoundingClientRect().top + window.scrollY;
+      const forward = delta > 0;
+      const x = window.scrollY - top;
+      const ordered = forward ? stops.current : [...stops.current].reverse();
+      const next = ordered.find((stop) => (forward ? stop.x > x + 1 : stop.x < x - 1));
+      if (!next) return;
+
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth";
+      window.scrollTo({ top: top + next.x, behavior });
     },
     [desktop]
   );
@@ -193,6 +234,15 @@ export default function Rail({
     if (!rail) return;
     const stage = stageRef.current;
     const cols = Array.from(rail.querySelectorAll<HTMLElement>("[data-col]"));
+    const nextIds = cols.map((col) => col.id);
+    if (
+      nextIds.length !== sectionIdsRef.current.length ||
+      nextIds.some((id, idx) => id !== sectionIdsRef.current[idx])
+    ) {
+      sectionIdsRef.current = nextIds;
+      setSectionIds(nextIds);
+    }
+
     const mode = window.matchMedia(STAGE_QUERY);
     let travel = 0;
     let frame = 0;
@@ -207,24 +257,31 @@ export default function Rail({
         for (const col of cols) {
           if (col.getBoundingClientRect().top <= probe) current = col;
         }
-        setActiveId(current.id);
+        if (current) updateActiveId(current.id);
+        updateAtStart(window.scrollY <= 48);
+        document.documentElement.style.setProperty("--rail-progress", "0");
         return;
       }
 
       const x = clamp(-stage.getBoundingClientRect().top, 0, travel);
       rail.style.transform = `translate3d(${-x}px, 0, 0)`;
+      document.documentElement.style.setProperty(
+        "--rail-progress",
+        travel > 0 ? String(clamp(x / travel, 0, 1)) : "0"
+      );
+      updateAtStart(x <= 48);
       if (!travel) return;
       const nearest = stops.current.reduce((best, stop) =>
         Math.abs(stop.x - x) < Math.abs(best.x - x) ? stop : best
       );
       snapped = Math.abs(nearest.x - x) <= 1 ? nearest : undefined;
-      setActiveId(nearest.id);
+      updateActiveId(nearest.id);
     };
 
     const layout = () => {
       // A rotation can resize the old DOM before React switches layouts.
       if (mode.matches !== desktop) return;
-      if (desktop && stage) {
+      if (desktop && stage && cols.length > 0) {
         travel = Math.max(0, rail.scrollWidth - window.innerWidth);
         stops.current = chapterStops(cols, travel);
         stage.style.height = `${window.innerHeight + travel}px`;
@@ -245,7 +302,7 @@ export default function Rail({
     layout();
     if (previousDesktop.current !== desktop) {
       previousDesktop.current = desktop;
-      goTo(activeId, true);
+      goTo(activeIdRef.current, true);
       paint();
     }
     const observer = new ResizeObserver(layout);
@@ -260,8 +317,9 @@ export default function Rail({
       window.removeEventListener("scroll", onScroll);
       rail.style.transform = "";
       if (stage) stage.style.height = "";
+      document.documentElement.style.removeProperty("--rail-progress");
     };
-  }, [desktop, goTo, children]);
+  }, [desktop, goTo, updateActiveId, updateAtStart, children]);
 
   // Desktop: translate horizontal trackpad swipes (deltaX / Shift+wheel) and Left/Right arrow keys into rail travel
   useEffect(() => {
@@ -296,18 +354,8 @@ export default function Rail({
         return;
       }
 
-      const top = stage.getBoundingClientRect().top + window.scrollY;
-      const forward = e.key === "ArrowRight";
-      const x = window.scrollY - top;
-      const ordered = forward ? stops.current : [...stops.current].reverse();
-      const next = ordered.find((stop) => forward ? stop.x > x + 1 : stop.x < x - 1);
-      if (!next) return;
-      const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth";
-
       e.preventDefault();
-      window.scrollTo({ top: top + next.x, behavior: smooth });
+      stepSection(e.key === "ArrowRight" ? 1 : -1);
     };
 
     // Native vertical scrolling and pinch zoom stay with the browser.
@@ -342,11 +390,27 @@ export default function Rail({
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [desktop, modal]);
+  }, [desktop, modal, stepSection]);
+
+  const totalSections = sectionIds.length || 6;
+  const activeIdx = sectionIds.indexOf(activeId);
+  const activeIndex = activeIdx >= 0 ? activeIdx + 1 : 1;
 
   return (
     <RailContext.Provider
-      value={{ activeId, goTo, theme, toggleTheme, modal, openModal, closeModal }}
+      value={{
+        activeId,
+        activeIndex,
+        totalSections,
+        atStart,
+        goTo,
+        stepSection,
+        theme,
+        toggleTheme,
+        modal,
+        openModal,
+        closeModal,
+      }}
     >
       <Navbar />
       {desktop ? (
@@ -358,6 +422,21 @@ export default function Rail({
             >
               {children}
             </div>
+            <button
+              type="button"
+              onClick={() => stepSection(1)}
+              aria-label="向右浏览下一板块"
+              title="滚动滚轮或左右滑动触控板浏览"
+              aria-hidden={!atStart}
+              tabIndex={atStart ? 0 : -1}
+              className={`no-print glass-chrome fixed right-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink2 transition-all duration-300 hover:text-ink stage:flex print:hidden ${
+                atStart
+                  ? "translate-x-0 opacity-100"
+                  : "pointer-events-none translate-x-2 opacity-0"
+              }`}
+            >
+              <ChevronRight size={18} className="animate-nudge-x" />
+            </button>
           </div>
         </div>
       ) : (

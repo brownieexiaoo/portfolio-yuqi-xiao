@@ -66,51 +66,55 @@ export const items: Project[] = [
     tags: ["Agent 记忆", "上下文治理", "本地 MCP", "多 Agent 协同", "MIT 开源"],
   },
   {
-    id: "p6",
-    shortName: "饰品出图 Skill",
+    id: "newgang",
+    shortName: "新岗",
     num: "02",
     category: "opensource",
     badge: "MIT 开源",
-    name: "饰品积木式出图 Skill",
-    period: "2026.11 – 至今",
-    role: "独立设计 · 工作流封装",
+    name: "新岗 · 本地求职流程管理扩展",
+    period: "2026.12 – 至今",
+    role: "多 Agent 协同 · 独立交付",
     summary:
-      "将「产品保真底座」与 P/O/L 风格积木解耦的开源跨 Agent 技能包：先做 3:4 白底板提取（Python + macOS Vision 原生抠图辅助）锁定饰品结构，配套 manifest 驱动对照板/店铺流拼图脚本、4 项验收红线、3 份通用 SOP 与空库建库模板，隔离只读安装包与本地业务工作区，并配 Python 单测与 GitHub Actions CI 自动校验。",
+      "面向招聘页高频浏览场景的零构建 Chrome / Edge 扩展。以功能规格与边界约束驱动多 Agent 完成设计、纯原生 JS/CSS 开发、独立审查与 CI 校验，提供按 Tab 筛选去重、JD 划词批注、求职看板与本地 Markdown / CSV 同步。",
     decisions: [
       {
-        q: "为什么要把产品保真底座与 P/O/L 风格积木解耦",
-        a: "饰品出图最怕“好看但变款”：先通过 3:4 白底板提取脚本（Python + macOS Vision 原生抠图辅助）锁定产品结构与真实比例，再将人物（P）、穿搭（O）、光影（L）拆成可组合积木，配合五段式提示词拼装、4 项验收红线及 manifest 驱动对照板/店铺流拼图脚本，同图位按批次版本递增留痕，既保证结构不失真，又能稳定复用风格组合。",
+        q: "如何在多 Agent 全流程开发中控住质量与维护复杂度？",
+        a: "先定清功能规格与边界约束，再分工调度多 Agent 实现交互、状态与同步模块，引入独立 Agent 审查、自动化校验（tests/check.js）与 GitHub Actions CI 控回归；坚持零构建纯原生 JS/CSS 架构，控制维护复杂度，稳步迭代至 v2.1.0。",
       },
       {
-        q: "为什么做只读安装包与业务工作区隔离 + CI 自动校验",
-        a: "沉淀 3 份通用 SOP 与空库建库模板，把只读安装包与本地业务工作区彻底隔离，让开源用户开箱即用而不污染包体或混入私有数据；配套 Python 单元测试与 GitHub Actions CI 自动校验守住脚本契约与版本化批处理逻辑，让 Skill 具备跨 Agent 长期复用能力。",
+        q: "为什么明确不代投、不自动发消息，并坚持纯本地存储？",
+        a: "自动代投与自动发消息既有平台合规隐患，也容易因误触影响沟通质量。产品边界定为纯本地存储、零云端上传，聊天模板仅预填输入框交由本人确认，把精力集中在按 Tab 隔离筛选、职位 ID 去重与 JD 划词批注等高频降噪环节。",
+      },
+      {
+        q: "为什么要做本地目录同步，输出每岗独立 Markdown 档案？",
+        a: "浏览器插件本地存储容易锁死数据。内置独立求职看板（支持示例数据一键体验）并打通本地目录同步，输出每岗独立 Markdown 档案、汇总 CSV 与 JSON 备份，方便长期留档并直接用于本地 AI 面试复盘。",
       },
     ],
     results: [
-      "MIT 开源跨 Agent 技能包 · Python 单测与 GitHub Actions CI 自动校验",
-      "沉淀 3 份通用 SOP 与空库建库模板 · 只读安装包与业务工作区隔离",
-      "基于 Remotion 制作产品演示短片并落地个人主页",
+      "从规格设计、多 Agent 开发、独立审查到发版全流程协同落地，稳定迭代至 v2.1.0",
+      "零构建纯原生 JS/CSS 扩展，配套自动化测试脚本与 GitHub Actions CI 防回归",
+      "已在个人高频求职流程中持续稳定自用（源码公开可验）",
     ],
     cover: null,
     imageCover: {
-      src: "/media/jewelry-skill-poster.webp",
-      alt: "饰品积木式出图 Skill 演示封面：产品保真底座与 P/O/L 风格积木组合",
+      src: "/media/newgang-poster.webp",
+      alt: "新岗 · 本地求职流程管理与 JD 批注工具演示封面",
       badge: "MIT 开源 · 含演示短片",
     },
     video: {
-      src: "/media/jewelry-skill-demo.mp4",
-      poster: "/media/jewelry-skill-poster.webp",
+      src: "/media/newgang-demo.mp4",
+      poster: "/media/newgang-poster.webp",
       label: "产品演示短片",
-      note: "产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
+      note: "展示按 Tab 独立筛选去重、JD 高亮划词批注、求职看板与本地 Markdown 同步全流程。",
     },
     links: [
       {
         type: "repository",
         label: "GitHub 开源仓库",
-        href: "https://github.com/brownieexiaoo/jewelry-image-workflow",
+        href: "https://github.com/brownieexiaoo/newgang-boss-helper",
       },
     ],
-    tags: ["Agent Skill", "开源项目", "工作流工程化", "图像一致性"],
+    tags: ["多 Agent 研发", "Chrome / Edge 扩展", "本地优先", "Markdown 同步", "MIT 开源"],
   },
   {
     id: "p1",
@@ -218,7 +222,7 @@ export const items: Project[] = [
       },
       { q: "为什么不用生成", a: "找语料是检索问题。RAG 保证来源可溯、语料真实，生成不受控。" },
     ],
-    results: ["500+ 学校完成落地安装", "选材与找题耗时缩短超 70%"],
+    results: ["500+ 所学校落地安装", "单次选材耗时缩短超 70%"],
     cover: "edu",
     tags: ["RAG 检索", "C 端软硬件", "B 端教研", "自然语言检索"],
   },
@@ -240,13 +244,107 @@ export const items: Project[] = [
     cover: "assistant",
     tags: ["知识库 Agent", "Prompt 工程", "向量化"],
   },
+  {
+    id: "sealmark",
+    shortName: "SealMark",
+    num: "06",
+    category: "opensource",
+    badge: "MIT 开源",
+    name: "SealMark · 本地加密私密收藏夹",
+    period: "2026.12 – 至今",
+    role: "多 Agent 协同 · 隐私扩展",
+    summary:
+      "面向 Chrome 与 Firefox / Zen 的本地加密私密收藏夹。锁定时可通过公钥免密加密写入当前标签页，查看、编辑与删除须用主密码解锁私钥；标题与网址等元数据均不以明文存储，支持加密 JSON 备份与自动锁定。",
+    decisions: [
+      {
+        q: "为什么采用 RSA-OAEP + AES-256-GCM 混合加密实现“锁着也能存”？",
+        a: "普通私密收藏夹每次收藏都要先输入主密码，高频场景下阻力极大。用 PBKDF2-SHA256（600,000 次迭代）保护 RSA 私钥、每条收藏以 AES-256-GCM 加密并用 RSA-OAEP-2048 公钥封装密钥后，锁定态无需私钥即可安全写入，查看时再解锁，兼顾日常顺手与隐私边界。",
+      },
+      {
+        q: "为什么坚持纯本地加密备份与双端构建，而不引入云端同步？",
+        a: "私密书签属于高敏个人数据，不做云端托管可避免账号与服务端信任成本；通过导出加密 JSON 支持跨浏览器迁移，并配套 TypeScript 类型校验、Vitest 单元测试与 Chrome / Firefox 双端打包脚本。",
+      },
+    ],
+    results: [
+      "实现锁定态免密公钥写入、主密码解锁查看、手动/自动锁定与加密 JSON 备份",
+      "支持 Chrome 与 Firefox / Zen 双端构建，配套 TypeScript 校验与 Vitest 单元测试",
+      "已发布 v0.1.1（MIT 开源）并配套产品演示短片",
+    ],
+    cover: null,
+    imageCover: {
+      src: "/media/sealmark-poster.webp",
+      alt: "SealMark 本地加密私密收藏夹演示封面：锁着也能存，公钥免密写入",
+      badge: "MIT 开源 · 含演示短片",
+    },
+    video: {
+      src: "/media/sealmark-demo.mp4",
+      poster: "/media/sealmark-poster.webp",
+      label: "产品演示短片",
+      note: "展示锁定态免密公钥写入、主密码解锁整理与加密备份流程。",
+    },
+    links: [
+      {
+        type: "repository",
+        label: "GitHub 开源仓库",
+        href: "https://github.com/brownieexiaoo/sealmark",
+      },
+    ],
+    tags: ["Web Crypto", "非对称加密", "Chrome / Firefox", "本地隐私", "MIT 开源"],
+  },
+  {
+    id: "p6",
+    shortName: "饰品出图 Skill",
+    num: "07",
+    category: "opensource",
+    badge: "MIT 开源",
+    name: "饰品积木式出图 Skill",
+    period: "2026.11 – 至今",
+    role: "独立设计 · 工作流封装",
+    summary:
+      "将「产品保真底座」与 P/O/L 风格积木解耦的开源跨 Agent 技能包：先做 3:4 白底板提取（Python + macOS Vision 原生抠图辅助）锁定饰品结构，配套 manifest 驱动对照板/店铺流拼图脚本、4 项验收红线、3 份通用 SOP 与空库建库模板，隔离只读安装包与本地业务工作区，并配 Python 单测与 GitHub Actions CI 自动校验。",
+    decisions: [
+      {
+        q: "为什么要把产品保真底座与 P/O/L 风格积木解耦",
+        a: "饰品出图最怕“好看但变款”：先通过 3:4 白底板提取脚本（Python + macOS Vision 原生抠图辅助）锁定产品结构与真实比例，再将人物（P）、穿搭（O）、光影（L）拆成可组合积木，配合五段式提示词拼装、4 项验收红线及 manifest 驱动对照板/店铺流拼图脚本，同图位按批次版本递增留痕，既保证结构不失真，又能稳定复用风格组合。",
+      },
+      {
+        q: "为什么做只读安装包与业务工作区隔离 + CI 自动校验",
+        a: "沉淀 3 份通用 SOP 与空库建库模板，把只读安装包与本地业务工作区彻底隔离，让开源用户开箱即用而不污染包体或混入私有数据；配套 Python 单元测试与 GitHub Actions CI 自动校验守住脚本契约与版本化批处理逻辑，让 Skill 具备跨 Agent 长期复用能力。",
+      },
+    ],
+    results: [
+      "MIT 开源跨 Agent 技能包 · Python 单测与 GitHub Actions CI 自动校验",
+      "沉淀 3 份通用 SOP 与空库建库模板 · 只读安装包与业务工作区隔离",
+      "基于 Remotion 制作产品演示短片并落地个人主页",
+    ],
+    cover: null,
+    imageCover: {
+      src: "/media/jewelry-skill-poster.webp",
+      alt: "饰品积木式出图 Skill 演示封面：产品保真底座与 P/O/L 风格积木组合",
+      badge: "MIT 开源 · 含演示短片",
+    },
+    video: {
+      src: "/media/jewelry-skill-demo.mp4",
+      poster: "/media/jewelry-skill-poster.webp",
+      label: "产品演示短片",
+      note: "产品演示短片 · 展示产品保真底座与 P/O/L 风格积木组合",
+    },
+    links: [
+      {
+        type: "repository",
+        label: "GitHub 开源仓库",
+        href: "https://github.com/brownieexiaoo/jewelry-image-workflow",
+      },
+    ],
+    tags: ["Agent Skill", "开源项目", "工作流工程化", "图像一致性"],
+  },
 ];
 
 export const sections = [
   { id: "top", label: "介绍", span: "cover" },
-  { id: "about", label: "成果与主线", span: "standard" },
   { id: "opensource", label: "个人开源", span: "standard", category: "opensource" },
   { id: "projects", label: "企业实战", span: "full", category: "enterprise" },
+  { id: "about", label: "能力与成果", span: "standard" },
   { id: "methods", label: "方法手记", span: "narrow" },
   { id: "experience", label: "经历与联系", span: "wide" },
 ] as const;
@@ -284,12 +382,12 @@ export const profile = {
     eyebrow: "求职方向 · AI 产品经理",
     title: "肖予琪\nAI 产品经理",
     subtitle: "爱丁堡大学认知科学（AI 方向）硕士，两年 AI 产品经验，涵盖企业级 AI 中台与教育应用。擅长将多 Agent 协作融入产品设计与开发，拥有独立开源项目实践。",
-    primaryCta: { label: "看我做过的事", href: "#projects" },
+    primaryCta: { label: "看我做过的事", href: "#opensource" },
     secondaryCta: { label: "下载简历", href: "/files/xiao-yuqi-resume.pdf" },
   },
   stats: [
     { value: "500+", label: "学校完成落地安装", note: "妙博士 AI 助学机（产品整体）", projectId: "p2", icon: "icon-sparkles" },
-    { value: ">70%", label: "英语选材耗时降幅", note: "RAG 英语命题系统", projectId: "p2", icon: "icon-database-search" },
+    { value: ">70%", label: "单次选材耗时降幅", note: "RAG 英语命题系统", projectId: "p2", icon: "icon-database-search" },
     { value: "−60%", label: "新人熟悉产品周期", note: "小风知识库 Agent", projectId: "p3", icon: "icon-bot" },
   ],
   about: [
@@ -334,7 +432,7 @@ export const profile = {
       evidenceHeading: "项目实证",
       frameworkNote: null,
       layers: [
-        { layer: "业务结果层", watch: "回报率、留存、用户反馈", evidence: "妙博士 500+ 学校反馈；选材耗时缩短超 70%" },
+        { layer: "业务结果层", watch: "回报率、留存、用户反馈", evidence: "妙博士 500+ 学校落地安装；单次选材耗时缩短超 70%" },
         { layer: "用户体验层", watch: "等待、点踩、投诉", evidence: "学情平台：异步生成 · 进度可看 · 失败可重试" },
         { layer: "模型架构层", watch: "准确率、召回命中率", evidence: "小风助手答案准确率；命题系统召回命中率" },
       ],

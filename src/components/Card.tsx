@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 /** Base surface matching horizontal.framer.website cards (20px or 24px radius, inset 1px hairline). */
@@ -17,9 +17,17 @@ export function Card({
   interactive?: boolean;
   onClick?: () => void;
 }) {
+  const customButton = Component !== "button" && onClick;
   return (
     <Component
       onClick={onClick}
+      role={customButton ? "button" : undefined}
+      tabIndex={customButton ? 0 : undefined}
+      onKeyDown={customButton ? (event: KeyboardEvent<HTMLElement>) => {
+        if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        if (!event.repeat) customButton();
+      } : undefined}
       className={`card ${bento ? "card-bento" : ""} ${
         interactive ? "card-hover" : ""
       } ${onClick ? "cursor-pointer text-left" : ""} ${className}`}

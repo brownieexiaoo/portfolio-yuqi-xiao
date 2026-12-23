@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ArrowUpRight, Check, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Project } from "../data/profile";
 import { Card } from "./Card";
 import { getProjectCover, HoverVideoMedia, VideoStatusPill } from "./ProjectCard";
@@ -19,6 +19,7 @@ function ShowcaseFeature({ project, wide }: { project: Project; wide: boolean })
 
   return (
     <Card
+      bento
       className={`group grid h-full min-h-0 min-w-0 gap-4 p-4 motion-reduce:transition-none ${
         video || image
           ? wide
@@ -84,7 +85,7 @@ function ShowcaseFeature({ project, wide }: { project: Project; wide: boolean })
           onMouseEnter={video ? () => setHovering(true) : undefined}
           onMouseLeave={video ? () => setHovering(false) : undefined}
           onClick={() => openModal({ type: "project", id: project.id })}
-          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-subtle px-3.5 text-sm font-medium text-ink ring-1 ring-inset ring-line after:absolute after:inset-0 after:rounded-card hover:ring-accent motion-safe:transition-colors"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-subtle px-3.5 text-sm font-medium text-ink ring-1 ring-inset ring-line after:absolute after:inset-0 after:rounded-bento hover:ring-accent motion-safe:transition-colors"
         >
           <span id={actionId}>查看项目详情</span>
           <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-accent" />
@@ -94,53 +95,93 @@ function ShowcaseFeature({ project, wide }: { project: Project; wide: boolean })
   );
 }
 
-export default function EnterpriseShowcase({ projects }: { projects: Project[] }) {
-  const [selectedId, setSelectedId] = useState(projects[0].id);
-  const panelId = useId();
-  const wide = projects.length === 1;
-  const selected = projects.find((project) => project.id === selectedId) ?? projects[0];
+function EnterpriseSecondaryCard({ project }: { project: Project }) {
+  const { openModal } = useRail();
+  const domain = project.domain ?? project.tags?.[0];
+  const concept = getProjectCover(project);
+  const results = project.results?.slice(0, 2) ?? [];
 
   return (
-    <div className={`grid min-h-0 min-w-0 gap-4 ${wide ? "" : "grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"}`}>
-      <div id={panelId} className="min-h-0 min-w-0">
-        <ShowcaseFeature key={selected.id} project={selected} wide={wide} />
+    <Card
+      as="button"
+      bento
+      onClick={() => openModal({ type: "project", id: project.id })}
+      className="group relative flex h-full min-h-0 min-w-0 flex-col justify-between gap-3 overflow-hidden p-5 text-left compact:p-4"
+    >
+      {concept && (
+        <img
+          src={concept.src}
+          alt=""
+          aria-hidden="true"
+          className="plate pointer-events-none absolute -bottom-4 -right-4 h-36 w-48 object-contain opacity-[0.1] transition-opacity duration-300 group-hover:opacity-[0.15]"
+        />
+      )}
+
+      <span className="relative z-10 flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-ink2">
+          {domain && (
+            <>
+              <span className="truncate font-medium text-ink2">{domain}</span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          <span className="shrink-0 tabular-nums">{project.period}</span>
+        </span>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="h-4 w-4 shrink-0 text-ink3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+        />
+      </span>
+
+      <span className="relative z-10 block min-w-0">
+        <span className="block text-balance text-[17px] font-semibold leading-snug text-ink stage:text-[18px]">
+          {project.name}
+        </span>
+        <span className="mt-2 block line-clamp-3 text-[13px] leading-5 text-ink2 compact:line-clamp-2">
+          {project.summary}
+        </span>
+      </span>
+
+      {results.length > 0 && (
+        <span className="relative z-10 flex flex-wrap gap-2">
+          {results.map((result) => (
+            <span
+              key={result}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-[11px] font-medium leading-4 text-ink ring-1 ring-inset ring-line"
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+              <span className="truncate">{result}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </Card>
+  );
+}
+
+export default function EnterpriseShowcase({ projects }: { projects: Project[] }) {
+  const [featured, ...secondary] = projects;
+  const wide = projects.length === 1;
+
+  return (
+    <div
+      className={`grid min-h-0 min-w-0 gap-4 ${
+        wide ? "" : "grid-cols-[minmax(0,1.42fr)_minmax(0,1fr)]"
+      }`}
+    >
+      <div className="min-h-0 min-w-0">
+        <ShowcaseFeature project={featured} wide={wide} />
       </div>
       {!wide && (
-        <Card as="div" interactive={false} className="min-w-0 self-center p-3">
-          <ul aria-label="企业项目" className="space-y-2">
-            {projects.map((project) => {
-              const active = project.id === selected.id;
-              const domain = project.domain ?? project.tags?.[0];
-              const result = project.results?.[0];
-              return (
-                <li key={project.id}>
-                  <button
-                    type="button"
-                    aria-controls={panelId}
-                    aria-pressed={active}
-                    onClick={() => setSelectedId(project.id)}
-                    className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-transparent px-4 py-4 text-left compact:py-3 motion-safe:transition-colors ${
-                      active
-                        ? "border-l-accent bg-[color-mix(in_srgb,var(--accent)_9%,var(--bg-panel))]"
-                        : "hover:bg-subtle"
-                    }`}
-                  >
-                    <span className="block min-w-0">
-                      {domain && <span className="block text-xs leading-4 text-ink2">{domain}</span>}
-                      <span className="mt-1 line-clamp-2 text-[clamp(15px,1.25vw,19px)] font-semibold leading-snug text-ink">{project.name}</span>
-                      {result && <span className="mt-2 line-clamp-2 text-balance text-[13px] leading-5 text-ink2">{result}</span>}
-                    </span>
-                    {active ? (
-                      <Check aria-hidden="true" className="h-4 w-4 text-accent" />
-                    ) : (
-                      <ChevronRight aria-hidden="true" className="h-4 w-4 text-ink2" />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
+        <div
+          className={`grid min-h-0 min-w-0 gap-4 ${
+            secondary.length === 1 ? "grid-rows-1" : "grid-rows-2"
+          }`}
+        >
+          {secondary.map((project) => (
+            <EnterpriseSecondaryCard key={project.id} project={project} />
+          ))}
+        </div>
       )}
     </div>
   );
