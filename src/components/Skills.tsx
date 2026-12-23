@@ -89,11 +89,11 @@ export default function Skills() {
   const slide = SLIDES[index];
 
   return (
-    <Column id="skills" index="05" label="架构拆解" size="carousel" className="print:hidden">
+    <Column id="skills" index="05" label="架构拆解" span="standard" className="print:hidden">
       <Card
         bento
         interactive={false}
-        className="flex w-full flex-col justify-between overflow-hidden p-0 stage:h-[520px] print:h-auto"
+        className="flex w-full flex-col justify-between overflow-hidden p-0 stage:h-full print:h-auto"
       >
         <div className="flex h-[56px] shrink-0 items-center justify-between px-5">
           <div className="flex items-center gap-2.5">

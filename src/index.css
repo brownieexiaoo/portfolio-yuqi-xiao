@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Tiejili SC";
+  src: url("/fonts/tiejili-hero.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -10,12 +18,24 @@
   --bg-panel-hover: #171719;
   --bg-subtle: rgba(255, 255, 255, 0.04);
   --text-ink: #ffffff;
-  --text-ink2: #a1a1aa;
-  --text-ink3: #71717a;
-  --border-line: rgba(255, 255, 255, 0.07);
-  --accent: #4ade80;
-  --card-shadow: rgba(255, 255, 255, 0.06) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.24) 0px 2px 6px 0px;
-  --card-shadow-hover: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.45) 0px 10px 24px -4px;
+  --text-ink2: #b4b4be;
+  --text-ink3: #90909e;
+  --border-line: rgba(255, 255, 255, 0.08);
+  --card-glass-bg: rgba(18, 18, 22, 0.86);
+  --card-glass-bg-hover: rgba(25, 25, 31, 0.92);
+  --card-glass-sheen: linear-gradient(152deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.015) 38%, rgba(166, 148, 212, 0.045) 100%);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.075), 0 10px 30px -10px rgba(0, 0, 0, 0.52);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(166, 148, 212, 0.26), 0 16px 38px -10px rgba(0, 0, 0, 0.62);
+  --accent: #a694d4;
+  --accent-soft: #bc8bb5;
+  --accent-deep: #5a468f;
+  --accent-mist: #8475ad;
+  --hero-title-color: #f3effa;
+  --hero-sub-color: #a694d4;
+  --hero-title-shadow: 0 6px 26px color-mix(in srgb, #7e66bf 18%, transparent);
+  --hero-bar-line: rgba(255, 255, 255, 0.11);
+  --hero-bar-label: rgba(161, 161, 170, 0.85);
+  --hero-bar-item: rgba(255, 255, 255, 0.75);
 }
 
 :root[data-theme="light"] {
@@ -23,20 +43,44 @@
   --bg-void: #f5f5f7;
   --bg-panel: #ffffff;
   --bg-panel-hover: #fafafa;
-  --bg-subtle: rgba(24, 24, 27, 0.04);
+  --bg-subtle: rgba(24, 24, 27, 0.045);
   --text-ink: #18181b;
-  --text-ink2: #71717a;
-  --text-ink3: #a1a1aa;
-  --border-line: rgba(24, 24, 27, 0.07);
-  --accent: #16a34a;
-  --card-shadow: rgba(0, 0, 0, 0.06) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.04) 0px 2px 4px 0px;
-  --card-shadow-hover: rgba(0, 0, 0, 0.11) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.08) 0px 10px 24px -4px;
+  --text-ink2: #52525b;
+  --text-ink3: #646470;
+  --border-line: rgba(24, 24, 27, 0.08);
+  --card-glass-bg: rgba(255, 255, 255, 0.88);
+  --card-glass-bg-hover: rgba(255, 255, 255, 0.96);
+  --card-glass-sheen: linear-gradient(152deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.16) 44%, rgba(94, 75, 139, 0.045) 100%);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(24, 24, 27, 0.075), 0 8px 24px -8px rgba(33, 28, 46, 0.1);
+  --card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 0 1px rgba(94, 75, 139, 0.22), 0 14px 32px -10px rgba(33, 28, 46, 0.16);
+  --accent: #5e4b8b;
+  --accent-soft: #8d5a82;
+  --accent-deep: #3f3164;
+  --accent-mist: #73629c;
+  --hero-title-color: #211c2e;
+  --hero-sub-color: #5e4b8b;
+  --hero-title-shadow: none;
+  --hero-bar-line: rgba(24, 24, 27, 0.11);
+  --hero-bar-label: rgba(113, 113, 122, 0.85);
+  --hero-bar-item: rgba(24, 24, 27, 0.75);
+}
+
+:root {
+  --font-display: "Tiejili SC", "MiSans VF", "PingFang SC", sans-serif;
+  --font-body: "MiSans VF", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --hero-title-weight: 400;
+  --hero-sub-weight: 400;
+  --hero-title-scale: 1.04;
+  --hero-title-tracking: 0.02em;
+  --hero-title-leading: 1.1;
+  --hero-watermark-opacity: 1;
 }
 
 html,
 body {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  overscroll-behavior-x: none;
 }
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
@@ -52,12 +96,58 @@ body {
   background-color: var(--bg-void);
   color: var(--text-ink);
   @apply font-sans antialiased transition-colors duration-300;
+  font-family: var(--font-body);
   font-feature-settings: "ss01" 1, "cv01" 1;
 }
 
+.hero-watermark {
+  position: absolute;
+  left: -0.03em;
+  top: 52%;
+  z-index: 0;
+  font-family: "Roboto Flex", "Arial Narrow", sans-serif;
+  font-size: clamp(7.4rem, min(12.2vw, 19dvh), 12.2rem);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 144, "wdth" 62, "wght" 900;
+  color: rgba(255, 255, 255, 0.072);
+  opacity: var(--hero-watermark-opacity);
+  transform: translateY(-50%) scaleY(1.16);
+  transform-origin: left center;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(to right, black 64%, transparent 100%);
+  mask-image: linear-gradient(to right, black 64%, transparent 100%);
+}
+
+:root[data-theme="light"] .hero-watermark {
+  color: rgba(24, 24, 27, 0.062);
+}
+
+.hero-display-title {
+  font-family: var(--font-display);
+  font-weight: var(--hero-title-weight);
+  font-size: calc(clamp(3.5rem, min(6.4vw, 9.6dvh), 5.75rem) * var(--hero-title-scale));
+  line-height: var(--hero-title-leading);
+  letter-spacing: var(--hero-title-tracking);
+  color: var(--hero-title-color);
+  text-shadow: var(--hero-title-shadow);
+}
+
+.hero-display-sub {
+  font-family: var(--font-display);
+  font-weight: var(--hero-sub-weight);
+  letter-spacing: var(--hero-title-tracking);
+  color: var(--hero-sub-color);
+}
+
 ::selection {
-  background: rgba(74, 222, 128, 0.22);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
   color: var(--text-ink);
+}
+
+:root[data-theme="light"] ::selection {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
 :focus-visible {
@@ -65,11 +155,13 @@ body {
   outline-offset: 3px;
 }
 
-/* Exact horizontal.framer.website card surface */
+/* Apple liquid / frosted glass card surface */
 .card {
   position: relative;
+  contain: layout style;
   border-radius: 20px;
-  background-color: var(--bg-panel);
+  background-color: var(--card-glass-bg);
+  background-image: var(--card-glass-sheen);
   box-shadow: var(--card-shadow);
   transition:
     background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -78,12 +170,40 @@ body {
 }
 
 .card-hover:hover {
-  background-color: var(--bg-panel-hover);
+  background-color: var(--card-glass-bg-hover);
   box-shadow: var(--card-shadow-hover);
 }
 
 .card-bento {
   border-radius: 24px;
+}
+
+.compact-card-container {
+  container-type: inline-size;
+  container-name: compact-card;
+}
+
+@container compact-card (max-width: 299px) {
+  .compact-card-thumb {
+    display: none;
+  }
+}
+
+/* Apple liquid / frosted glass floating chrome pills */
+.glass-chrome {
+  background-color: var(--card-glass-bg);
+  background-image: var(--card-glass-sheen);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  backdrop-filter: blur(12px) saturate(125%);
+  box-shadow: var(--card-shadow);
+}
+
+/* Seamless luminous blend for the Hero spiral galaxy over any dark backdrop */
+.galaxy-canvas {
+  mix-blend-mode: screen;
+}
+:root[data-theme="light"] .galaxy-canvas {
+  mix-blend-mode: normal;
 }
 
 /* Generated concept art treatment */
@@ -102,6 +222,34 @@ body {
   mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
 }
 
+@keyframes marquee-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes nudge-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3.5px);
+  }
+}
+
+@layer utilities {
+  .animate-marquee-reverse {
+    animation: marquee-reverse 34s linear infinite;
+  }
+  .animate-nudge-x {
+    animation: nudge-x 2.2s ease-in-out infinite;
+  }
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -114,11 +262,17 @@ body {
   height: 100dvh;
 }
 
+.rail {
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-nudge-x {
     animation: none !important;
   }
 }
@@ -140,9 +294,24 @@ body {
     --text-ink2: #3f3f46;
     --text-ink3: #6b7280;
     --border-line: #d9d9d9;
-    --accent: #1f6b4a;
+    --accent: #5e4b8b;
+    --hero-title-color: #211c2e;
+    --hero-sub-color: #5e4b8b;
+    --hero-title-shadow: none;
+    --hero-bar-line: #d9d9d9;
+    --hero-bar-label: #3f3f46;
+    --hero-bar-item: #111111;
+    --card-glass-bg: #ffffff;
+    --card-glass-bg-hover: #ffffff;
+    --card-glass-sheen: none;
     --card-shadow: inset 0 0 0 1px #d9d9d9;
     --card-shadow-hover: inset 0 0 0 1px #d9d9d9;
+  }
+
+  .card,
+  .glass-chrome {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
   body {
@@ -163,6 +332,8 @@ body {
   }
 
   .rail {
+    width: 100%;
+    will-change: auto;
     transform: none !important;
     display: flex !important;
     flex-direction: column !important;
@@ -179,5 +350,13 @@ body {
     overflow: visible !important;
     break-inside: avoid;
     page-break-after: always;
+  }
+
+  .rail-col:last-child {
+    page-break-after: auto;
+  }
+
+  .card {
+    break-inside: avoid;
   }
 }

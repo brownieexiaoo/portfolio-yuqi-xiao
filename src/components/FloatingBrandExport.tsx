@@ -1,3 +1,4 @@
+import { profile } from "../data/profile";
 import { useState } from "react";
 import { Download, FileDown, Loader2 } from "lucide-react";
 
@@ -24,8 +25,7 @@ export default function FloatingBrandExport() {
 
   return (
     <aside
-      className="no-print fixed bottom-6 compact:bottom-2 right-6 z-40 hidden items-center gap-1.5 rounded-[10px] bg-panel p-1 stage:flex"
-      style={{ boxShadow: "var(--card-shadow)" }}
+      className="no-print print:hidden glass-chrome fixed bottom-6 compact:bottom-2 right-6 z-40 hidden items-center gap-1.5 rounded-[10px] p-1 stage:flex"
       aria-label="简历与导出"
     >
       <button
@@ -39,8 +39,8 @@ export default function FloatingBrandExport() {
         导出 PDF
       </button>
       <a
-        href="/files/xiao-yuqi-resume.pdf"
-        download="肖予琪_简历.pdf"
+        href={profile.hero.secondaryCta.href}
+        download={profile.resumeName}
         aria-label="下载简历 PDF"
         className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-ink px-3 text-[12px] font-medium text-void transition-opacity hover:opacity-90"
       >

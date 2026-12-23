@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X, ZoomIn } from "lucide-react";
 import { profile, type Project, type ProjectArchitectureImage } from "../data/profile";
 import { generatedAssets } from "../data/generatedAssets";
@@ -16,6 +16,8 @@ const coverMap: Record<string, { src: string; alt: string }> = {
 
 const stepClass =
   "flex items-center gap-1.5 rounded-full bg-subtle px-3.5 py-2 text-[12px] font-medium text-ink2 ring-1 ring-inset ring-line transition-colors hover:text-ink";
+
+const tabStopSelector = "a[href], button, input, select, textarea, video[controls], [tabindex]";
 
 function StepBar({ children }: { children: ReactNode }) {
   return (
@@ -46,7 +48,7 @@ function ProjectPanel({
     <>
       <div className="flex items-baseline gap-2.5 pr-10">
         <span className="text-[12px] font-medium text-accent">
-          {project.category === "opensource" ? "个人开源 · MIT" : "企业实战"}
+          {project.category === "opensource" ? project.badge ?? "个人开源" : "企业实战"}
         </span>
         <span className="text-[12px] text-ink3">{project.period}</span>
       </div>
@@ -131,7 +133,7 @@ function ProjectPanel({
       <p className="mt-4 text-[14px] leading-7 text-ink2">{project.summary}</p>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {project.tags.map((t) => (
+        {project.tags?.map((t) => (
           <Tag key={t}>{t}</Tag>
         ))}
       </div>
@@ -168,20 +170,22 @@ function ProjectPanel({
         </div>
       )}
 
-      <div className="mt-5">
-        <p className="text-[12px] font-medium text-ink2">结果</p>
-        <ul className="mt-2 space-y-1.5">
-          {project.results.map((r) => (
-            <li key={r} className="flex items-start gap-2 text-[13px] leading-5 text-ink2">
-              <span
-                aria-hidden
-                className="mt-[8px] h-[4px] w-[4px] shrink-0 rounded-full bg-accent"
-              />
-              {r}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {!!project.results?.length && (
+        <div className="mt-5">
+          <p className="text-[12px] font-medium text-ink2">结果</p>
+          <ul className="mt-2 space-y-1.5">
+            {project.results.map((r) => (
+              <li key={r} className="flex items-start gap-2 text-[13px] leading-5 text-ink2">
+                <span
+                  aria-hidden
+                  className="mt-[8px] h-[4px] w-[4px] shrink-0 rounded-full bg-accent"
+                />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {project.architectureImage && (
         <div className="mt-5 border-t border-line pt-4">
@@ -221,17 +225,19 @@ function ProjectPanel({
         </div>
       )}
 
-      <div className="mt-5 border-t border-line pt-4">
-        <p className="text-[12px] font-medium text-ink2">产品决策</p>
-        <div className="mt-2.5 space-y-3">
-          {project.decisions.map((d) => (
-            <div key={d.q}>
-              <p className="text-[12px] leading-4 text-ink3">Q · {d.q}</p>
-              <p className="mt-1 text-[13px] leading-6 text-ink2">{d.a}</p>
-            </div>
-          ))}
+      {!!project.decisions?.length && (
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="text-[12px] font-medium text-ink2">产品决策</p>
+          <div className="mt-2.5 space-y-3">
+            {project.decisions.map((d) => (
+              <div key={d.q}>
+                <p className="text-[12px] leading-4 text-ink3">Q · {d.q}</p>
+                <p className="mt-1 text-[13px] leading-6 text-ink2">{d.a}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <StepBar>
         <button type="button" className={stepClass} onClick={() => onOpen(prev.id)}>
@@ -363,7 +369,8 @@ function SkillsPanel({
       items: profile.stacks.vibe,
       refs: [
         { id: "omni-mem", label: "omni-mem" },
-        { id: "p6", label: "饰品 Skill" },
+        { id: "newgang", label: "新岗" },
+        { id: "sealmark", label: "SealMark" },
         { id: "p1", label: "学情自助工作台" },
       ],
     },
@@ -483,35 +490,90 @@ function SkillsPanel({
 export default function DetailModal() {
   const { modal, openModal, closeModal, goTo } = useRail();
   const [zoomedImage, setZoomedImage] = useState<ProjectArchitectureImage | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const zoomDialogRef = useRef<HTMLDivElement>(null);
+  const zoomCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const isOpen = modal !== null;
+  const isZoomOpen = isOpen && zoomedImage !== null;
 
   useEffect(() => {
     setZoomedImage(null);
   }, [modal]);
 
-  useEffect(() => {
-    if (!modal) return;
+  // Keep the original trigger across next/previous and skills-to-project navigation.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const trigger = document.activeElement;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
     };
+  }, [isOpen]);
+
+  useLayoutEffect(() => {
+    if (modal) closeButtonRef.current?.focus({ preventScroll: true });
   }, [modal]);
 
-  useEffect(() => {
-    if (!modal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (zoomedImage) {
-        setZoomedImage(null);
+  useLayoutEffect(() => {
+    if (!isZoomOpen) return;
+    const trigger = document.activeElement;
+    zoomCloseButtonRef.current?.focus({ preventScroll: true });
+    return () => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (trigger instanceof HTMLElement && dialog.contains(trigger)) {
+        trigger.focus({ preventScroll: true });
       } else {
-        closeModal();
+        closeButtonRef.current?.focus({ preventScroll: true });
+      }
+    };
+  }, [isZoomOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (isZoomOpen) {
+          setZoomedImage(null);
+        } else {
+          closeModal();
+        }
+        return;
+      }
+
+      if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return;
+      const dialog = isZoomOpen ? zoomDialogRef.current : dialogRef.current;
+      if (!dialog) return;
+
+      let first: HTMLElement | undefined;
+      let last: HTMLElement | undefined;
+      for (const element of dialog.querySelectorAll<HTMLElement>(tabStopSelector)) {
+        if (
+          (element.hasAttribute("tabindex") && element.tabIndex < 0) ||
+          element.matches(":disabled") ||
+          element.getClientRects().length === 0 ||
+          getComputedStyle(element).visibility !== "visible"
+        ) continue;
+        first ??= element;
+        last = element;
+      }
+
+      const active = document.activeElement;
+      if (!first || active === dialog || !dialog.contains(active) || active === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last ?? dialog : first ?? dialog).focus();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [modal, zoomedImage, closeModal]);
+  }, [isOpen, isZoomOpen, closeModal]);
 
   if (!modal) return null;
 
@@ -527,14 +589,17 @@ export default function DetailModal() {
   return (
     <>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm print:hidden"
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) closeModal();
         }}
       >
         <div
+          ref={dialogRef}
           role="dialog"
-          aria-modal="true"
+          tabIndex={-1}
+          aria-modal={!isZoomOpen}
+          aria-hidden={isZoomOpen || undefined}
           aria-label={
             modal.type === "skills"
               ? "核心能力与工具全景"
@@ -549,10 +614,10 @@ export default function DetailModal() {
             className="relative max-h-[84dvh] w-full overflow-y-auto p-6 md:p-8"
           >
             <button
+              ref={closeButtonRef}
               type="button"
               aria-label="关闭详情"
               onClick={closeModal}
-              autoFocus
               className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-subtle text-ink2 ring-1 ring-inset ring-line transition-colors hover:text-ink"
             >
               <X size={14} />
@@ -624,14 +689,17 @@ export default function DetailModal() {
 
       {zoomedImage && (
         <div
+          ref={zoomDialogRef}
           role="dialog"
+          tabIndex={-1}
           aria-modal="true"
           aria-label={`架构大图：${zoomedImage.alt}`}
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-8 print:hidden"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={() => setZoomedImage(null)}
         >
           <button
+            ref={zoomCloseButtonRef}
             type="button"
             aria-label="关闭大图"
             onClick={(e) => {

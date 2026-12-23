@@ -9,7 +9,11 @@ export type ModalTarget =
 
 export type RailApi = {
   activeId: string;
+  activeIndex: number;
+  totalSections: number;
+  atStart: boolean;
   goTo: (id: string) => void;
+  stepSection: (delta: -1 | 1) => void;
   theme: "dark" | "light";
   toggleTheme: () => void;
   modal: ModalTarget;
@@ -17,9 +21,15 @@ export type RailApi = {
   closeModal: () => void;
 };
 
+export type RailContextValue = RailApi;
+
 export const RailContext = createContext<RailApi>({
   activeId: "top",
+  activeIndex: 1,
+  totalSections: 6,
+  atStart: true,
   goTo: () => {},
+  stepSection: () => {},
   theme: "dark",
   toggleTheme: () => {},
   modal: null,
