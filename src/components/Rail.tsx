@@ -54,6 +54,7 @@ function useIsDesktop() {
 }
 
 const SPAN = {
+  cover: "stage:mr-16 stage:flex-[0_0_calc(100vw-144px)] stage:items-center",
   narrow: "stage:flex-[0_0_clamp(360px,27vw,420px)]",
   standard: "stage:flex-[0_0_clamp(428px,34vw,540px)]",
   wide: "stage:flex-[0_0_clamp(656px,52vw,840px)]",
@@ -108,7 +109,7 @@ export function Column({
           type="button"
           aria-current={isActive ? "location" : undefined}
           onClick={() => goTo(id)}
-          className={`no-print relative mb-2.5 flex w-fit items-center gap-2 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-300 stage:absolute stage:-top-8 stage:left-0.5 stage:mb-0 ${
+          className={`no-print relative mb-2.5 flex w-fit items-center gap-2 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all duration-300 stage:absolute stage:-top-8 stage:left-0.5 stage:mb-0 ${isFirst ? "stage:hidden" : ""} ${
             isActive
               ? "bg-panel text-ink shadow-[var(--card-shadow)]"
               : "text-ink3 hover:text-ink2"

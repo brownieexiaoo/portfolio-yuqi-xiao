@@ -45,6 +45,7 @@ export interface Project {
   num?: string;
   category: "opensource" | "enterprise";
   span?: "sm" | "md" | "lg";
+  shortName?: string;
   domain?: string;
   badge?: string;
   name: string;

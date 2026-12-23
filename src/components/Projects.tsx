@@ -4,18 +4,36 @@ import { SKILLS } from "../data/content";
 import { profile, type Project } from "../data/profile";
 import { useRail } from "./Rail";
 import ProjectCard from "./ProjectCard";
+import EnterpriseShowcase from "./EnterpriseShowcase";
 import { Card, SpriteIcon } from "./Card";
 
 const SPAN_WEIGHT = { sm: 9, md: 10, lg: 12 };
+const ENTERPRISE_GROUP_SIZE = 3;
+const ENTERPRISE_VIEWPORT_WIDTH = "calc(100vw - 144px)"; // Rail 两侧各 72px。
+const ENTERPRISE_BASE_WIDTH = `min(${ENTERPRISE_VIEWPORT_WIDTH}, clamp(1010px, 80vw, 1270px))`;
 const MARQUEE_TRACK = [...SKILLS, ...SKILLS];
 
 function projectWeight(project: Project): number {
   return SPAN_WEIGHT[project.span ?? "md"];
 }
 
-function trackWeights(category: Project["category"], items: Project[]): number[] {
-  if (category === "enterprise") return items.map(projectWeight);
+function enterpriseTrackWidths(items: Project[]): string[] {
+  const widths: string[] = [];
+  for (let i = 0; i < items.length; i += ENTERPRISE_GROUP_SIZE) {
+    const end = Math.min(i + ENTERPRISE_GROUP_SIZE, items.length);
+    let weight = 0;
+    for (let j = i; j < end; j++) weight += projectWeight(items[j]);
 
+    // 平均权重决定整组宽度；尾组不因项目少而失去主图的空间。
+    const scale = weight / ((end - i) * SPAN_WEIGHT.md);
+    widths.push(scale === 1
+      ? ENTERPRISE_BASE_WIDTH
+      : `min(${ENTERPRISE_VIEWPORT_WIDTH}, calc(${ENTERPRISE_BASE_WIDTH} * ${scale}))`);
+  }
+  return widths;
+}
+
+function openSourceTrackWeights(items: Project[]): number[] {
   // 开源卡按数据顺序上下配对；每列取较宽卡的权重。
   const weights: number[] = [];
   for (let i = 0; i < items.length; i += 2) {
@@ -27,16 +45,19 @@ function trackWeights(category: Project["category"], items: Project[]): number[]
 }
 
 export function projectMinWidth(category: Project["category"], items: Project[]): string {
-  const isOpenSource = category === "opensource";
-  const baseWidth = isOpenSource ? "clamp(600px, 46vw, 760px)" : "clamp(1010px, 80vw, 1270px)";
-  const baseTracks = isOpenSource ? 1 : 3;
-  const weights = trackWeights(category, items);
-  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-  const scale = totalWeight / (baseTracks * SPAN_WEIGHT.md);
-  if (scale <= 1 && weights.length <= baseTracks) return baseWidth;
+  if (category === "enterprise") {
+    const widths = enterpriseTrackWidths(items);
+    return widths.length > 1
+      ? `calc(${widths.join(" + ")} + ${widths.length - 1}rem)`
+      : widths[0] ?? ENTERPRISE_BASE_WIDTH;
+  }
 
-  // gap-4 = 1rem，先从基准宽度扣掉间隙再按轨道权重放大。
-  return `max(${baseWidth}, calc((${baseWidth} - ${baseTracks - 1}rem) * ${scale} + ${weights.length - 1}rem))`;
+  const baseWidth = "clamp(600px, 46vw, 760px)";
+  const weights = openSourceTrackWeights(items);
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  const scale = totalWeight / SPAN_WEIGHT.md;
+  if (scale <= 1 && weights.length <= 1) return baseWidth;
+  return `max(${baseWidth}, calc(${baseWidth} * ${scale} + ${weights.length - 1}rem))`;
 }
 
 function Marquee() {
@@ -84,31 +105,50 @@ export default function Projects({ category, items }: { category: Project["categ
   const isOpenSource = category === "opensource";
   if (items.length === 0) return isOpenSource ? <Marquee /> : null;
 
-  const weights = trackWeights(category, items);
+  if (!isOpenSource) {
+    const widths = enterpriseTrackWidths(items);
+    return (
+      <>
+        <div
+          className="hidden min-w-0 gap-4 stage:grid stage:min-h-0 stage:flex-1 stage:grid-cols-[var(--project-tracks)] stage:grid-rows-1"
+          style={{ "--project-tracks": widths.join(" ") } as CSSProperties}
+        >
+          {widths.map((_, index) => {
+            const start = index * ENTERPRISE_GROUP_SIZE;
+            const projects = items.slice(start, start + ENTERPRISE_GROUP_SIZE);
+            return <EnterpriseShowcase key={projects[0].id} projects={projects} />;
+          })}
+        </div>
+        <div className="grid min-w-0 grid-cols-1 gap-4 stage:hidden">
+          {items.map((project) => <ProjectCard key={project.id} project={project} />)}
+        </div>
+      </>
+    );
+  }
+
+  const weights = openSourceTrackWeights(items);
   const columns = weights.map((weight) => `minmax(0, ${weight}fr)`).join(" ");
   return (
     <div
       className="grid min-w-0 grid-cols-1 gap-4 stage:min-h-0 stage:flex-1 stage:grid-cols-[var(--project-tracks)] stage:grid-rows-1"
       style={{ "--project-tracks": columns } as CSSProperties}
     >
-      {isOpenSource
-        ? weights.map((_, column) => {
-            const [first, second] = items.slice(column * 2, column * 2 + 2);
-            return (
-              <div key={first.id} className="flex min-w-0 flex-col gap-4 stage:gap-3">
-                <div className="stage:min-h-0 stage:flex-1">
-                  <ProjectCard project={first} variant={second ? "wide" : "feature"} />
-                </div>
-                {column === 0 && <Marquee />}
-                {second && (
-                  <div className="stage:min-h-0 stage:flex-1">
-                    <ProjectCard project={second} variant="wide" />
-                  </div>
-                )}
+      {weights.map((_, column) => {
+        const [first, second] = items.slice(column * 2, column * 2 + 2);
+        return (
+          <div key={first.id} className="flex min-w-0 flex-col gap-4 stage:gap-3">
+            <div className="stage:min-h-0 stage:flex-1">
+              <ProjectCard project={first} variant={second ? "wide" : "feature"} />
+            </div>
+            {column === 0 && <Marquee />}
+            {second && (
+              <div className="stage:min-h-0 stage:flex-1">
+                <ProjectCard project={second} variant="wide" />
               </div>
-            );
-          })
-        : items.map((project) => <ProjectCard key={project.id} project={project} />)}
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

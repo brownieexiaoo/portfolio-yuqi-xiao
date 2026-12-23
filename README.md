@@ -19,7 +19,7 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · Framer Motion · lucide-re
 
 在 `src/data/content.ts` 的 `items` 数组末尾添加一项。必填字段为唯一的 `id`、`category`（`opensource` 或 `enterprise`）、`name`、`period`、`role`、`summary`。可选 `span` 控制相对宽度（`sm` / `md` / `lg`，默认 `md`）；封面、视频、链接、决策和结果见 `src/data/profile.ts` 的 `Project` 类型。
 
-桌面开源项目每两项共用一列，取较宽者的权重，落单项目独占一列；企业项目每项一列。新增列沿轨道向右延展，超宽章节用方向键分屏查看。窄屏和打印按单列排列。桌面介绍卡只放前五个代表项目。
+桌面开源项目每两项共用一列，取较宽者的权重，落单项目独占一列；企业项目每三项一组，右侧列表切换左侧主图和摘要，点击主图查看详情。尾组仅一项时用横版主卡。新增列沿轨道向右延展，超宽章节用方向键分屏查看。窄屏和打印按单列排列。桌面封面下方列出前五个代表项目，可用 `shortName` 设置入口简称。
 
 ## 结构
 
@@ -27,10 +27,10 @@ React 18 · TypeScript · Vite 5 · Tailwind CSS 3 · Framer Motion · lucide-re
 
 | 模块 | 宽度档位 | 组件 |
 |---|---|---|
-| 介绍 | wide | `Hero.tsx`、`DottedGlobe.tsx` |
+| 介绍 | cover | `Hero.tsx`、`DottedGlobe.tsx` |
 | 成果与主线 | standard | `About.tsx` |
 | 个人开源与技能跑马灯 | standard | `Projects.tsx`、`ProjectCard.tsx` |
-| 企业实战 | full | `Projects.tsx`、`ProjectCard.tsx` |
+| 企业实战 | full | `Projects.tsx`、`EnterpriseShowcase.tsx`、`ProjectCard.tsx` |
 | 方法手记 | narrow | `Methods.tsx` |
 | 经历与联系 | wide | `Experience.tsx`、`Contact.tsx` |
 

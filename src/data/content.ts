@@ -4,6 +4,7 @@ import type { Project } from "./profile";
 export const items: Project[] = [
   {
     id: "omni-mem",
+    shortName: "omni-mem",
     num: "01",
     category: "opensource",
     badge: "MIT 开源",
@@ -66,6 +67,7 @@ export const items: Project[] = [
   },
   {
     id: "p6",
+    shortName: "饰品出图 Skill",
     num: "02",
     category: "opensource",
     badge: "MIT 开源",
@@ -112,6 +114,7 @@ export const items: Project[] = [
   },
   {
     id: "p1",
+    shortName: "企业级 AI 中台",
     domain: "AI 中台",
     num: "03",
     category: "enterprise",
@@ -199,6 +202,7 @@ export const items: Project[] = [
   },
   {
     id: "p2",
+    shortName: "妙博士 AI 助学机",
     domain: "教育 AI",
     num: "04",
     category: "enterprise",
@@ -220,6 +224,7 @@ export const items: Project[] = [
   },
   {
     id: "p3",
+    shortName: "小风知识库 Agent",
     domain: "知识库 Agent",
     num: "05",
     category: "enterprise",
@@ -238,7 +243,7 @@ export const items: Project[] = [
 ];
 
 export const sections = [
-  { id: "top", label: "介绍", span: "wide" },
+  { id: "top", label: "介绍", span: "cover" },
   { id: "about", label: "成果与主线", span: "standard" },
   { id: "opensource", label: "个人开源", span: "standard", category: "opensource" },
   { id: "projects", label: "企业实战", span: "full", category: "enterprise" },
