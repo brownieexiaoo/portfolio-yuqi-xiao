@@ -371,7 +371,7 @@ export const profile = {
   role: "AI 产品经理",
   availability: "离职 · 随时到岗",
   portrait: "/assets/yuqi-xiao-cartoon.webp",
-  status: "随时到岗",
+  status: "开放新机会",
   city: "杭州",
   province: "浙江",
   timezone: "UTC+8",
